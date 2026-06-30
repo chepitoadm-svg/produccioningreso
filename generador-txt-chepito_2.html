@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generar pedido - Panadería Chepito</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --crema:#FBF6EE;
+    --tarjeta:#FFFFFF;
+    --pan:#C77B30;
+    --pan-oscuro:#A45F1E;
+    --tinta:#2B2118;
+    --suave:#7A6A55;
+    --borde:#E6D9C4;
+    --verde:#2E7D32;
+    --verde-claro:#E8F3E8;
+    --rojo:#B23A2E;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--crema);
+    color:var(--tinta);
+    font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    font-size:20px;
+    line-height:1.5;
+    padding:20px 14px 60px;
+  }
+  .contenedor{max-width:640px;margin:0 auto;}
+
+  header{text-align:center;margin-bottom:24px;}
+  header .marca{
+    font-size:34px;font-weight:800;color:var(--pan-oscuro);
+    letter-spacing:.5px;margin:0;
+  }
+  header .sub{font-size:20px;color:var(--suave);margin-top:6px;}
+
+  .paso{
+    background:var(--tarjeta);
+    border:2px solid var(--borde);
+    border-radius:18px;
+    padding:22px 22px 24px;
+    margin-bottom:20px;
+    box-shadow:0 2px 0 rgba(0,0,0,.03);
+  }
+  .paso-titulo{
+    display:flex;align-items:center;gap:14px;
+    font-size:23px;font-weight:800;margin:0 0 16px;
+  }
+  .num{
+    flex:0 0 auto;
+    width:44px;height:44px;border-radius:50%;
+    background:var(--pan);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:24px;font-weight:800;
+  }
+
+  /* Paso 1: cargar archivo */
+  .zona{
+    border:3px dashed var(--pan);
+    border-radius:16px;
+    background:#FFF9F0;
+    padding:26px 18px;
+    text-align:center;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  .zona:hover, .zona.activo{background:#FCEFDC;}
+  .zona .icono{font-size:46px;line-height:1;}
+  .zona p{margin:10px 0 4px;font-size:19px;color:var(--suave);}
+  .boton-archivo{
+    display:inline-block;margin-top:12px;
+    background:var(--pan);color:#fff;font-weight:800;font-size:20px;
+    border:none;border-radius:12px;padding:14px 26px;cursor:pointer;
+  }
+  .boton-archivo:hover{background:var(--pan-oscuro);}
+  input[type=file]{display:none;}
+
+  .archivo-ok{
+    margin-top:16px;display:none;align-items:center;gap:12px;
+    background:var(--verde-claro);border:2px solid var(--verde);
+    border-radius:12px;padding:14px 16px;font-size:19px;font-weight:700;color:var(--verde);
+  }
+  .archivo-ok .check{font-size:26px;}
+
+  /* Botones de opción grandes */
+  .opciones{display:flex;flex-direction:column;gap:14px;}
+  .opcion{
+    width:100%;text-align:left;
+    background:#fff;border:3px solid var(--borde);
+    border-radius:14px;padding:18px 20px;
+    font-size:22px;font-weight:700;color:var(--tinta);
+    cursor:pointer;display:flex;align-items:center;gap:16px;
+    transition:border-color .12s, background .12s;
+  }
+  .opcion:hover{border-color:var(--pan);}
+  .opcion .marca-sel{
+    flex:0 0 auto;width:32px;height:32px;border-radius:8px;
+    border:3px solid #C9BBA4;display:flex;align-items:center;justify-content:center;
+    font-size:22px;color:#fff;background:#fff;
+  }
+  .opcion .etq-hoy{
+    margin-left:auto;font-size:15px;font-weight:800;color:var(--pan-oscuro);
+    background:#F6E3C8;border-radius:20px;padding:4px 12px;
+  }
+  .opcion.sel{border-color:var(--pan);background:#FFF7EC;}
+  .opcion.sel .marca-sel{background:var(--pan);border-color:var(--pan);}
+
+  /* Botón generar */
+  .generar{
+    width:100%;background:var(--verde);color:#fff;
+    border:none;border-radius:16px;padding:22px;
+    font-size:26px;font-weight:800;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:12px;
+  }
+  .generar:hover{filter:brightness(1.05);}
+  .generar:disabled{background:#C9C2B6;cursor:not-allowed;}
+
+  /* Resultados */
+  #resultados{margin-top:8px;}
+  .res-card{
+    background:var(--verde-claro);border:2px solid var(--verde);
+    border-radius:14px;padding:18px 20px;margin-bottom:14px;
+  }
+  .res-card .titulo{font-size:21px;font-weight:800;margin-bottom:4px;}
+  .res-card .conteo{font-size:18px;color:#3a5a3a;margin-bottom:14px;}
+  .descargar{
+    width:100%;background:var(--pan);color:#fff;border:none;border-radius:12px;
+    padding:18px;font-size:22px;font-weight:800;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+  }
+  .descargar:hover{background:var(--pan-oscuro);}
+  .descargar.listo{background:#5a8a5a;}
+
+  .aviso{
+    display:none;margin-top:14px;background:#FBE9E6;border:2px solid var(--rojo);
+    color:var(--rojo);border-radius:12px;padding:16px;font-size:18px;font-weight:700;
+  }
+  .ayuda{font-size:17px;color:var(--suave);margin:-6px 0 14px;}
+
+  @media (max-width:480px){
+    body{font-size:19px;}
+    header .marca{font-size:28px;}
+    .opcion{font-size:20px;}
+  }
+  @media (prefers-reduced-motion: reduce){*{transition:none !important;}}
+  button:focus-visible{outline:4px solid #6BA8E8;outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="contenedor">
+
+  <header>
+    <h1 class="marca">🥖 Panadería Chepito</h1>
+    <div class="sub">Generar el pedido en archivo de texto</div>
+  </header>
+
+  <!-- PASO 1 -->
+  <section class="paso">
+    <h2 class="paso-titulo"><span class="num">1</span> Cargue el archivo de Excel</h2>
+    <div class="zona" id="zona">
+      <div class="icono">📁</div>
+      <p>Arrastre aquí el archivo, o</p>
+      <button type="button" class="boton-archivo" id="btnBuscar">Buscar el archivo</button>
+      <input type="file" id="inputArchivo" accept=".xlsx,.xls">
+    </div>
+    <div class="archivo-ok" id="archivoOk">
+      <span class="check">✅</span><span id="nombreArchivo">Archivo cargado</span>
+    </div>
+  </section>
+
+  <!-- PASO 2 -->
+  <section class="paso">
+    <h2 class="paso-titulo"><span class="num">2</span> ¿Para qué día es el pedido?</h2>
+    <p class="ayuda">Toque una opción. Ya viene marcado el día de hoy.</p>
+    <div class="opciones" id="opcionesDia">
+      <button type="button" class="opcion" data-dia="semana">
+        <span class="marca-sel">✓</span> Lunes a Viernes <span class="etq-hoy" data-hoy="semana" style="display:none">hoy</span>
+      </button>
+      <button type="button" class="opcion" data-dia="sabado">
+        <span class="marca-sel">✓</span> Sábado <span class="etq-hoy" data-hoy="sabado" style="display:none">hoy</span>
+      </button>
+      <button type="button" class="opcion" data-dia="domingo">
+        <span class="marca-sel">✓</span> Domingo <span class="etq-hoy" data-hoy="domingo" style="display:none">hoy</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- PASO 3 -->
+  <section class="paso">
+    <h2 class="paso-titulo"><span class="num">3</span> ¿Cuáles panaderías?</h2>
+    <p class="ayuda">Puede elegir una o las dos.</p>
+    <div class="opciones" id="opcionesPan">
+      <button type="button" class="opcion sel" data-pan="Panaderia 1">
+        <span class="marca-sel">✓</span> Panadería 1
+      </button>
+      <button type="button" class="opcion sel" data-pan="Panaderia 2">
+        <span class="marca-sel">✓</span> Panadería 2
+      </button>
+    </div>
+  </section>
+
+  <!-- PASO 4 -->
+  <section class="paso">
+    <h2 class="paso-titulo"><span class="num">4</span> Genere el pedido</h2>
+    <button type="button" class="generar" id="btnGenerar" disabled>📝 Generar pedido</button>
+    <div class="aviso" id="aviso"></div>
+    <div id="resultados"></div>
+  </section>
+
+</div>
+
+<script>
+  // ====== CONFIGURACIÓN DE FILTROS (editable) ======
+  // Por cada día, qué "periodos" de la columna F se incluyen.
+  // Un renglón entra si su periodo contiene alguno de estos.
+  const TARGETS = {
+    semana:  ['p','pp'],   // Lunes a Viernes
+    sabado:  ['p','s'],    // Sábado
+    domingo: ['p','d']     // Domingo
+  };
+  const NOMBRE_DIA = { semana:'Lunes-Viernes', sabado:'Sabado', domingo:'Domingo' };
+
+  // ====== ESTADO ======
+  let workbook = null;
+  let diaSel = null;
+  const panSel = new Set(['Panaderia 1','Panaderia 2']); // por defecto las dos
+
+  // ====== UTILIDADES ======
+  function normalizar(s){
+    return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  }
+  // Convierte el texto de "Periodo" en la lista de periodos a los que pertenece.
+  // "pp" es un periodo propio; lo demas se separa en letras (ej: "ps" -> p y s).
+  function periodoTokens(raw){
+    const v = normalizar(raw);
+    if(v === 'pp') return ['pp'];
+    return v.split('').filter(c => ['p','s','d','n'].includes(c));
+  }
+  function buscarHoja(wb, objetivo){
+    const obj = normalizar(objetivo);
+    for(const n of wb.SheetNames){ if(normalizar(n) === obj) return n; }
+    for(const n of wb.SheetNames){ if(normalizar(n).includes(obj)) return n; }
+    return null;
+  }
+  function fechaHoy(){
+    const d = new Date();
+    const z = n => String(n).padStart(2,'0');
+    return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;
+  }
+
+  // Extrae las líneas (columna E "Ingreso") que pasan el filtro del día.
+  function extraerLineas(wb, nombreHoja, dia){
+    const real = buscarHoja(wb, nombreHoja);
+    if(!real) throw new Error('No encontré la hoja "'+nombreHoja+'" en el Excel.');
+    const ws = wb.Sheets[real];
+    const filas = XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:null});
+
+    // Buscar la fila de encabezado que tenga "Ingreso" y "Periodo"
+    let hIdx=-1, cIng=-1, cPer=-1;
+    for(let i=0;i<filas.length;i++){
+      const r = filas[i]||[];
+      let ic=-1, pc=-1;
+      for(let c=0;c<r.length;c++){
+        const v = normalizar(r[c]);
+        if(v==='ingreso') ic=c;
+        if(v==='periodo') pc=c;
+      }
+      if(ic>-1 && pc>-1){ hIdx=i; cIng=ic; cPer=pc; break; }
+    }
+    if(hIdx===-1) throw new Error('No encontré las columnas "Ingreso" y "Periodo" en '+real+'.');
+
+    // Columna de Cantidad (columna D): por encabezado "Cantidad", o la que está
+    // justo a la izquierda de "Ingreso".
+    let cCant=-1;
+    for(let c=0;c<(filas[hIdx]||[]).length;c++){
+      if(normalizar(filas[hIdx][c])==='cantidad'){ cCant=c; break; }
+    }
+    if(cCant===-1) cCant = cIng-1;
+
+    // Solo se incluyen renglones que tengan un número en la cantidad (columna D).
+    const esNumero = v => v!==null && v!==undefined && String(v).trim()!=='' &&
+                          !isNaN(parseFloat(String(v).replace(',','.')));
+
+    const target = TARGETS[dia];
+    // Mapa código -> cantidad sumada. Map conserva el orden de aparición,
+    // así que si un código se repite, se suman las cantidades en una sola línea.
+    const mapa = new Map();
+    for(let i=hIdx+1; i<filas.length; i++){
+      const r = filas[i]||[];
+      const ingreso = r[cIng];
+      if(ingreso==null) continue;
+      const ingStr = String(ingreso).trim();
+      const codigo = ingStr.split(';')[0].trim();
+      if(!codigo) continue;                        // saltar renglones sin código
+      if(cCant<0 || !esNumero(r[cCant])) continue; // saltar si la columna D no tiene cantidad
+      const toks = periodoTokens(r[cPer]);
+      if(!toks.some(t => target.includes(t))) continue;
+      const cant = parseFloat(String(r[cCant]).replace(',','.'));
+      mapa.set(codigo, (mapa.get(codigo) || 0) + cant);
+    }
+    // Armar las líneas "codigo;cantidad" (cantidad ya sumada si estaba repetido)
+    const lineas = [];
+    for(const [codigo, total] of mapa){
+      const cantTxt = Number.isInteger(total) ? String(total) : String(total).replace('.', '.');
+      lineas.push(codigo + ';' + cantTxt);
+    }
+    return lineas;
+  }
+
+  function descargarTxt(nombre, texto){
+    const blob = new Blob([texto], {type:'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = nombre;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url), 1500);
+  }
+
+  function mostrarAviso(msg){
+    const a = document.getElementById('aviso');
+    a.textContent = '⚠️ ' + msg;
+    a.style.display = 'block';
+  }
+  function limpiarAviso(){ document.getElementById('aviso').style.display='none'; }
+
+  function actualizarBotonGenerar(){
+    document.getElementById('btnGenerar').disabled = !(workbook && diaSel && panSel.size>0);
+  }
+
+  // ====== PASO 1: cargar archivo ======
+  const inputArchivo = document.getElementById('inputArchivo');
+  const zona = document.getElementById('zona');
+  document.getElementById('btnBuscar').addEventListener('click', ()=>inputArchivo.click());
+  zona.addEventListener('click', (e)=>{ if(e.target.id!=='btnBuscar') inputArchivo.click(); });
+
+  ['dragover','dragenter'].forEach(ev=>zona.addEventListener(ev, e=>{
+    e.preventDefault(); zona.classList.add('activo');
+  }));
+  ['dragleave','drop'].forEach(ev=>zona.addEventListener(ev, e=>{
+    e.preventDefault(); zona.classList.remove('activo');
+  }));
+  zona.addEventListener('drop', e=>{
+    const f = e.dataTransfer.files[0]; if(f) leerArchivo(f);
+  });
+  inputArchivo.addEventListener('change', e=>{
+    const f = e.target.files[0]; if(f) leerArchivo(f);
+  });
+
+  function leerArchivo(file){
+    limpiarAviso();
+    document.getElementById('resultados').innerHTML='';
+    const nombre = file.name.toLowerCase();
+    if(!(nombre.endsWith('.xlsx') || nombre.endsWith('.xls'))){
+      mostrarAviso('Ese no es un archivo de Excel. Debe terminar en .xlsx');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = e=>{
+      try{
+        workbook = XLSX.read(e.target.result, {type:'array'});
+        document.getElementById('nombreArchivo').textContent = 'Cargado: ' + file.name;
+        document.getElementById('archivoOk').style.display='flex';
+        actualizarBotonGenerar();
+      }catch(err){
+        workbook=null;
+        mostrarAviso('No pude leer el archivo. Verifique que sea el Excel correcto.');
+      }
+    };
+    reader.onerror = ()=>mostrarAviso('Hubo un problema al abrir el archivo. Intente de nuevo.');
+    reader.readAsArrayBuffer(file);
+  }
+
+  // ====== PASO 2: día (selección única) ======
+  document.querySelectorAll('#opcionesDia .opcion').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('#opcionesDia .opcion').forEach(b=>b.classList.remove('sel'));
+      btn.classList.add('sel');
+      diaSel = btn.dataset.dia;
+      actualizarBotonGenerar();
+    });
+  });
+  // Marcar el día de hoy por defecto
+  (function marcarHoy(){
+    const d = new Date().getDay(); // 0=domingo, 6=sabado
+    const clave = d===0 ? 'domingo' : d===6 ? 'sabado' : 'semana';
+    const btn = document.querySelector(`#opcionesDia .opcion[data-dia="${clave}"]`);
+    btn.classList.add('sel'); diaSel = clave;
+    document.querySelector(`.etq-hoy[data-hoy="${clave}"]`).style.display='inline-block';
+  })();
+
+  // ====== PASO 3: panadería (selección múltiple) ======
+  document.querySelectorAll('#opcionesPan .opcion').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const p = btn.dataset.pan;
+      if(panSel.has(p)){ panSel.delete(p); btn.classList.remove('sel'); }
+      else { panSel.add(p); btn.classList.add('sel'); }
+      actualizarBotonGenerar();
+    });
+  });
+
+  // ====== PASO 4: generar ======
+  document.getElementById('btnGenerar').addEventListener('click', ()=>{
+    limpiarAviso();
+    const cont = document.getElementById('resultados');
+    cont.innerHTML='';
+    if(!workbook){ mostrarAviso('Primero cargue el archivo de Excel.'); return; }
+    if(!diaSel){ mostrarAviso('Elija el día del pedido.'); return; }
+    if(panSel.size===0){ mostrarAviso('Elija al menos una panadería.'); return; }
+
+    const fecha = fechaHoy();
+    let huboError=false;
+
+    [...panSel].sort().forEach(pan=>{
+      try{
+        const lineas = extraerLineas(workbook, pan, diaSel);
+        const texto = lineas.join('\r\n') + (lineas.length? '\r\n':'');
+        const numPan = pan.replace(/\D/g,'');
+        const archivo = `Panaderia_${numPan}_${NOMBRE_DIA[diaSel]}_${fecha}.txt`;
+
+        const card = document.createElement('div');
+        card.className='res-card';
+        card.innerHTML = `
+          <div class="titulo">${pan} ✓</div>
+          <div class="conteo">${lineas.length} producto(s) para ${NOMBRE_DIA[diaSel]}</div>
+          <button type="button" class="descargar">⬇️ Descargar ${pan}</button>
+        `;
+        const bd = card.querySelector('.descargar');
+        bd.addEventListener('click', ()=>{
+          descargarTxt(archivo, texto);
+          bd.textContent = '✅ Descargado ' + pan;
+          bd.classList.add('listo');
+        });
+        cont.appendChild(card);
+      }catch(err){
+        huboError=true;
+        mostrarAviso(err.message);
+      }
+    });
+
+    if(!huboError && cont.children.length){
+      cont.scrollIntoView({behavior:'smooth', block:'nearest'});
+    }
+  });
+</script>
+</body>
+</html>
