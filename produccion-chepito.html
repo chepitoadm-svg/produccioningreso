@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Producción Chepito</title>
+<style>
+  :root{
+    --bg:#faf7f2; --card:#ffffff; --ink:#2b1d14; --muted:#8a7665;
+    --line:#ece3d8; --accent:#b5651d; --accent2:#7a9e4f; --warn:#c0392b;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink);}
+  header{background:var(--accent);color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  header h1{font-size:18px;margin:0;font-weight:700;}
+  header .sub{font-size:12px;opacity:.9;}
+  header .status{color:#fff;opacity:.9;}
+  nav{display:flex;gap:6px;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap;position:sticky;top:0;z-index:10;}
+  nav button{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:20px;font-size:13px;cursor:pointer;font-weight:600;}
+  nav button.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+  main{max-width:880px;margin:0 auto;padding:14px 12px 60px;}
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;}
+  .bar input[type=date]{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;}
+  .bar input[type=text]{flex:1;min-width:160px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;}
+  .status{font-size:12px;color:var(--muted);}
+  .status.ok{color:var(--accent2);}
+  .status.err{color:var(--warn);}
+  .grupo{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden;}
+  .grupo h2{margin:0;padding:10px 14px;font-size:14px;background:#f4ede3;border-bottom:1px solid var(--line);color:var(--accent);}
+  .fila{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);}
+  .fila:last-child{border-bottom:none;}
+  .fila-wrap:last-child .fila{border-bottom:none;}
+  .aviso-lote{padding:5px 14px 8px;font-size:11px;border-bottom:1px solid var(--line);}
+  .fila-wrap:last-child .aviso-lote{border-bottom:none;}
+  .aviso-lote.info{background:#fff8e8;color:#8a6d3b;}
+  .aviso-lote.ok{background:#e8f3e0;color:#2e5c1a;}
+  .aviso-lote.mal{background:#fdecea;color:#8a2c22;font-weight:700;}
+  .fila .nombre{flex:1;font-size:14px;}
+  .fila .codigo{font-size:11px;color:var(--muted);width:46px;}
+  .codigo-input{font-size:11px;color:var(--muted);width:48px;padding:6px 4px;border:1px solid var(--line);border-radius:6px;text-align:center;flex-shrink:0;}
+  .codigo-input.falta{border-color:var(--warn);background:#fdecea;color:var(--warn);font-weight:700;}
+  .codigo-input:focus{outline:2px solid var(--accent);border-color:var(--accent);}
+  .fila input[type=number]{width:72px;padding:7px;border:1px solid var(--line);border-radius:6px;font-size:15px;text-align:center;}
+  .fila input[type=number]:focus{outline:2px solid var(--accent);border-color:var(--accent);}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:var(--radius);overflow:hidden;}
+  .tabla-prod{width:auto;max-width:640px;margin:8px auto 6px;border-radius:0;}
+  .tabla-prod th,.tabla-prod td{padding:6px 16px;}
+  .tabla-prod td.num,.tabla-prod th{white-space:nowrap;}
+  .tabla-prod td.centro,.tabla-prod th.centro{text-align:center;white-space:nowrap;}
+  th,td{padding:8px 10px;text-align:left;font-size:13px;border-bottom:1px solid var(--line);}
+  th{background:#f4ede3;color:var(--accent);font-size:12px;}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;}
+  tr.total td{font-weight:700;background:#faf3e8;}
+  .receta-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;}
+  .receta-card h3{margin:0 0 4px;color:var(--accent);font-size:15px;}
+  .receta-card .meta{font-size:12px;color:var(--muted);margin-bottom:10px;}
+  .tabla-ing{width:auto;max-width:340px;margin:4px auto 0;border-collapse:collapse;}
+  .tabla-ing td{padding:5px 8px;font-size:14px;border-bottom:1px dashed var(--line);}
+  .tabla-ing td:first-child{white-space:nowrap;}
+  .tabla-ing td.num{text-align:right;font-variant-numeric:tabular-nums;padding-left:18px;}
+  .tabla-ing tr:last-child td{border-bottom:none;font-weight:700;color:var(--accent);border-top:2px solid var(--ink);}
+  .save-fab{position:fixed;bottom:18px;right:18px;background:var(--accent2);color:#fff;border:none;border-radius:24px;padding:14px 22px;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer;}
+  .empty{padding:20px;text-align:center;color:var(--muted);font-size:13px;}
+  .config-box{background:#fff3cd;border:1px solid #ffe08a;border-radius:8px;padding:12px;font-size:13px;margin-bottom:14px;}
+  .banner-pendiente,.banner-confirmado{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:14px;}
+  .banner-pendiente{background:#fdecea;border:1px solid #f1a9a0;color:#8a2c22;}
+  .banner-confirmado{background:#e8f3e0;border:1px solid #a9d18e;color:#2e5c1a;}
+  .banner-pendiente button,.banner-confirmado button{border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;color:#fff;}
+  .banner-pendiente button{background:var(--warn);}
+  .banner-confirmado button{background:#8a6d3b;}
+  .codigo-input[disabled],input[type=number][disabled]{background:#f2f2f2;color:#999;cursor:not-allowed;}
+  .estado-sucursal{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:4px 10px;border-radius:20px;font-weight:700;}
+  .estado-sucursal.ok{background:#e8f3e0;color:#2e5c1a;}
+  .estado-sucursal.pendiente{background:#fdecea;color:#8a2c22;}
+  .config-box code{background:#fff;padding:1px 4px;border-radius:4px;}
+  @media(max-width:480px){
+    header h1{font-size:16px;}
+    .codigo-input{width:38px;font-size:10px;}
+  }
+  @media print{
+    @page{margin:10mm;size:letter;}
+    nav, .bar, #configWarning, .save-fab, header .status{display:none !important;}
+    .no-imprimir{display:none !important;}
+    .banner-pendiente button, .banner-confirmado button{display:none !important;}
+    .banner-pendiente, .banner-confirmado{-webkit-print-color-adjust:exact;print-color-adjust:exact;border:1px solid #999;break-inside:avoid;}
+    header{background:#fff;color:var(--ink);padding:0 0 6px;margin-bottom:8px;border-bottom:2px solid var(--ink);}
+    header h1{font-size:17px;}
+    header .sub{color:var(--ink);opacity:1;font-size:11px;}
+    body{background:#fff;font-size:12px;}
+    main{max-width:100%;padding:0;margin:0;}
+    .grupo, .receta-card{border:1px solid #999;box-shadow:none;border-radius:0;}
+    .grupo{break-inside:avoid;}
+    .grupo h2{background:#eee !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .receta-card{page-break-after:always;break-after:page;break-inside:avoid;padding:0 0 4px;border:none;}
+    .receta-card:last-child{page-break-after:auto;break-after:auto;}
+    .receta-card h3{font-size:16px;border-bottom:2px solid var(--ink);padding-bottom:4px;margin-bottom:5px;}
+    .receta-card .meta{font-size:11px;margin-bottom:6px;}
+    table{break-inside:auto;width:100%;border:1px solid #999;font-size:11px;}
+    th,td{padding:3px 6px;}
+    tr{break-inside:avoid;}
+    th{background:#eee !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;border:1px solid #999;}
+    td{border:1px solid #ccc;}
+    .tabla-ing{font-size:11px;max-width:280px;}
+    .tabla-ing td{padding:3px 6px;}
+    div[style*="margin-top:10px"]{margin-top:6px !important;font-size:11px !important;}
+  }
+</style>
+</head>
+<body>
+
+<div id="loginOverlay" style="position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:30px 26px;max-width:340px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.12);">
+    <h2 style="margin:0 0 4px;color:var(--accent);font-size:20px;">🥖 Producción Chepito</h2>
+    <p style="margin:0 0 20px;color:var(--muted);font-size:13px;">Elegí tu usuario para entrar</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+      <button onclick="mostrarClave('chepito1')" style="padding:12px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:700;cursor:pointer;text-align:left;">🏠 Chepito 1</button>
+      <button onclick="mostrarClave('chepito2')" style="padding:12px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:700;cursor:pointer;text-align:left;">🏠 Chepito 2</button>
+      <button onclick="mostrarClave('admin')" style="padding:12px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:700;cursor:pointer;text-align:left;">🔑 Admin</button>
+    </div>
+    <div id="cajaClave" style="display:none;">
+      <input type="password" id="claveInput" placeholder="Clave" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:15px;box-sizing:border-box;margin-bottom:8px;"
+        onkeydown="if(event.key==='Enter') intentarLogin()">
+      <button onclick="intentarLogin()" style="width:100%;padding:10px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-weight:700;font-size:14px;cursor:pointer;">Entrar</button>
+      <div id="loginError" style="color:var(--warn);font-size:12px;margin-top:6px;"></div>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div>
+    <h1>🥖 Producción Chepito</h1>
+    <div class="sub" id="headerSub">Cargando...</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span class="status" id="usuarioActual" style="cursor:pointer;text-decoration:underline;" onclick="cerrarSesion()" title="Clic para cambiar de usuario"></span>
+    <div class="status" id="connStatus">conectando...</div>
+  </div>
+</header>
+
+<nav id="navTabs">
+  <button data-tab="chepito1" class="active">Chepito 1</button>
+  <button data-tab="chepito2">Chepito 2</button>
+  <button data-tab="consolidado">Consolidado</button>
+  <button data-tab="receta">Receta del día</button>
+  <button data-tab="productos">⚙️ Productos</button>
+  <button data-tab="historial">🗂️ Historial</button>
+</nav>
+
+<main>
+  <div class="bar">
+    <label style="font-size:13px;color:var(--muted);">Fecha:</label>
+    <input type="date" id="fechaSel">
+    <input type="text" id="buscador" placeholder="Buscar producto...">
+    <button id="btnExportar" onclick="onExportarTXT()" style="background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;">📄 Exportar TXT</button>
+    <button id="btnImprimir" onclick="onImprimir()" style="background:var(--accent2);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;">🖨️ Imprimir</button>
+    <button onclick="descargarRespaldoCompleto()" title="Descarga toda la información de la app (producción, catálogo, historial) en un archivo JSON" style="background:#5a4a3a;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;">💾 Respaldo JSON</button>
+    <span class="status" id="saveStatus"></span>
+  </div>
+
+  <div id="configWarning" class="config-box" style="display:none;">
+    ⚠️ Falta conectar Supabase. Editá las constantes <code>SUPABASE_URL</code> y <code>SUPABASE_KEY</code> al inicio del archivo HTML con los datos de tu proyecto. Mientras tanto, los datos se guardan solo en este navegador (no se comparten entre compus).
+  </div>
+
+  <div id="viewChepito1" class="view"></div>
+  <div id="viewChepito2" class="view" style="display:none;"></div>
+  <div id="viewConsolidado" class="view" style="display:none;"></div>
+  <div id="viewReceta" class="view" style="display:none;"></div>
+  <div id="viewProductos" class="view" style="display:none;"></div>
+  <div id="viewHistorial" class="view" style="display:none;"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+/* ====================== CONFIGURACIÓN SUPABASE ======================
+   1. Creá un proyecto gratis en https://supabase.com
+   2. En el SQL Editor, corré esto una vez:
+
+   create table produccion (
+     fecha date not null,
+     sucursal text not null,
+     fila int not null,
+     cantidad numeric not null default 0,
+     updated_at timestamptz default now(),
+     primary key (fecha, sucursal, fila)
+   );
+   alter table produccion enable row level security;
+   create policy "acceso publico" on produccion for all using (true) with check (true);
+
+   create table catalogo_overrides (
+     fila int primary key,
+     nombre text,
+     codigo text,
+     familia text,
+     peso numeric,
+     activo boolean default true,
+     updated_at timestamptz default now()
+   );
+   alter table catalogo_overrides enable row level security;
+   create policy "acceso publico" on catalogo_overrides for all using (true) with check (true);
+
+   create table codigos_sucursal (
+     fila int not null,
+     sucursal text not null,
+     codigo text,
+     updated_at timestamptz default now(),
+     primary key (fila, sucursal)
+   );
+   alter table codigos_sucursal enable row level security;
+   create policy "acceso publico" on codigos_sucursal for all using (true) with check (true);
+
+   create table confirmaciones (
+     fecha date not null,
+     sucursal text not null,
+     confirmado boolean default false,
+     hora text,
+     primary key (fecha, sucursal)
+   );
+   alter table confirmaciones enable row level security;
+   create policy "acceso publico" on confirmaciones for all using (true) with check (true);
+
+   create table historial_produccion (
+     fecha date primary key,
+     snapshot jsonb,
+     guardado_en text
+   );
+   alter table historial_produccion enable row level security;
+   create policy "acceso publico" on historial_produccion for all using (true) with check (true);
+
+   create table impresos (
+     fecha date primary key,
+     impreso boolean default false,
+     hora text
+   );
+   alter table impresos enable row level security;
+   create policy "acceso publico" on impresos for all using (true) with check (true);
+
+   create table lotes_compartidos (
+     fila int primary key,
+     lote numeric default 0
+   );
+   alter table lotes_compartidos enable row level security;
+   create policy "acceso publico" on lotes_compartidos for all using (true) with check (true);
+
+   3. En Settings > API, copiá tu "Project URL" y tu "anon public key"
+      y pegalos abajo.
+======================================================================= */
+const SUPABASE_URL = "PEGA_AQUI_TU_PROJECT_URL";
+const SUPABASE_KEY = "PEGA_AQUI_TU_ANON_KEY";
+
+let supa = null;
+let useSupabase = false;
+try {
+  if (SUPABASE_URL.startsWith("http") && SUPABASE_KEY.length > 10) {
+    supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    useSupabase = true;
+  }
+} catch(e) { console.error(e); }
+
+/* ====================== USUARIOS Y PERMISOS ======================
+   Claves de acceso — cambiálas aquí si querés otras.
+   IMPORTANTE: esto es un control simple para uso interno (no es
+   seguridad bancaria), pero evita que cualquiera entre a Historial
+   o cambie el catálogo de productos sin querer.
+===================================================================== */
+const CLAVES_ROL = {
+  chepito1: "chepito1",
+  chepito2: "chepito2",
+  admin: "chepitoadmin"
+};
+// Qué pestañas puede ver/usar cada rol
+const PERMISOS_ROL = {
+  chepito1: ['chepito1','consolidado','receta'],
+  chepito2: ['chepito2','consolidado','receta'],
+  admin: ['chepito1','chepito2','consolidado','receta','productos','historial']
+};
+// Productos del Excel (los 12 "base" de baguette, entre semana) cuya CANTIDAD
+// solo puede cambiar Admin — Chepito 1 y Chepito 2 los ven pero no los pueden tocar.
+// Productos del Excel de baguette (los 12 productos base × normal/sábado/domingo = 36)
+// cuya CANTIDAD solo puede cambiar Admin — Chepito 1 y Chepito 2 los ven pero no los pueden tocar.
+const PRODUCTOS_CANTIDAD_BLOQUEADA = [];
+for(let f=504; f<=539; f++) PRODUCTOS_CANTIDAD_BLOQUEADA.push(f);
+let rolActual = null;
+let rolPendiente = null;
+
+/* ====================== LOTES COMPARTIDOS (moldes que se reparten entre Chepito 1 y 2) ======================
+   Productos que salen de un molde de tamaño fijo (ej: tajada de queque = molde de 12).
+   Si ambas sucursales quieren, tienen que coordinarse para que sumado dé el tamaño del molde
+   (o un múltiplo), si no se desperdicia el molde. Admin puede cambiar el tamaño de cada molde
+   desde la pestaña Productos.
+   lotesCompartidos[fila] = tamaño del molde (0 o ausente = no es producto de molde compartido)
+===================================================================================================== */
+let lotesCompartidos = {
+  72: 12,  // Tajada de queque vainilla
+  70: 6,   // Muffin
+  105: 8,  // Queque crema pastelera
+  104: 8,  // Queque yogurt
+  80: 8,   // Gato blanco
+  63: 12,  // Torta chilena
+  95: 8,   // Integral de manzana
+  96: 8,   // Tamal asado
+  97: 8,   // Tamal maicena
+  98: 8,   // Tamal zanahoria piña
+  71: 8,   // Brownie
+  108: 8,  // Borracho
+  79: 9,   // Gato empacado rojo
+  73: 8,   // Volcado de piña
+  146: 8,  // Cuña chocolate
+  64: 8    // Arrollado queque
+};
+function loadLotesLocal(){
+  try{
+    const raw = localStorage.getItem('chepito_lotes');
+    if(raw) lotesCompartidos = {...lotesCompartidos, ...JSON.parse(raw)};
+  }catch(e){}
+}
+function saveLotesLocal(){
+  try{ localStorage.setItem('chepito_lotes', JSON.stringify(lotesCompartidos)); }catch(e){}
+}
+async function loadLotesSupabase(){
+  if(!useSupabase) return;
+  const {data, error} = await supa.from('lotes_compartidos').select('*');
+  if(error){ console.error(error); return; }
+  (data||[]).forEach(r=>{ lotesCompartidos[r.fila] = r.lote; });
+}
+async function cambiarLote(fila, lote){
+  lotesCompartidos[fila] = Number(lote)||0;
+  saveLotesLocal();
+  if(useSupabase){
+    const {error} = await supa.from('lotes_compartidos').upsert({fila, lote:Number(lote)||0}, {onConflict:'fila'});
+    if(error) console.error(error);
+  }
+  renderAll();
+}
+
+function mostrarClave(rol){
+  rolPendiente = rol;
+  document.getElementById('cajaClave').style.display = 'block';
+  document.getElementById('loginError').textContent = '';
+  const input = document.getElementById('claveInput');
+  input.value = '';
+  input.focus();
+}
+function intentarLogin(){
+  const clave = document.getElementById('claveInput').value;
+  if(clave === CLAVES_ROL[rolPendiente]){
+    rolActual = rolPendiente;
+    localStorage.setItem('chepito_rol', rolActual);
+    document.getElementById('loginOverlay').style.display = 'none';
+    aplicarPermisosRol();
+  } else {
+    document.getElementById('loginError').textContent = 'Clave incorrecta.';
+  }
+}
+function cerrarSesion(){
+  if(!confirm('¿Cambiar de usuario?')) return;
+  rolActual = null;
+  localStorage.removeItem('chepito_rol');
+  document.getElementById('loginOverlay').style.display = 'flex';
+  document.getElementById('cajaClave').style.display = 'none';
+}
+function etiquetaRol(rol){
+  return rol==='chepito1' ? '🏠 Chepito 1' : rol==='chepito2' ? '🏠 Chepito 2' : '🔑 Admin';
+}
+function aplicarPermisosRol(){
+  const permitidas = PERMISOS_ROL[rolActual] || [];
+  document.querySelectorAll('#navTabs button[data-tab]').forEach(btn=>{
+    const tab = btn.dataset.tab;
+    btn.style.display = permitidas.includes(tab) ? '' : 'none';
+  });
+  document.getElementById('usuarioActual').textContent = etiquetaRol(rolActual) + ' (cambiar)';
+  // Si la pestaña activa actual no está permitida para este rol, saltar a la primera permitida
+  if(!permitidas.includes(tabActiva)){
+    tabActiva = permitidas[0];
+    document.querySelectorAll('#navTabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tabActiva));
+    ['chepito1','chepito2','consolidado','receta','productos','historial'].forEach(t=>{
+      document.getElementById('view'+t.charAt(0).toUpperCase()+t.slice(1)).style.display = (t===tabActiva)?'block':'none';
+    });
+  }
+  renderAll();
+}
+
+/* ====================== CATÁLOGO (extraído del Excel original) ====================== */
+// [fila_consolidado, codigo, nombre, familia, peso_unitario_g]
+const BASE_CATALOG=[
+[9,'00001','Arrollado Coco','dulce',290],
+[10,'00001','Arrollado de canela','dulce',85],
+[11,'00002','Arrollado dulce','dulce',290],
+[12,'00003','Bollo de canela y dulce leche','dulce',290],
+[13,'00004','Bonete/ bollito dulce','dulce',40],
+[14,'00005','Manita Dulce','dulce',200],
+[15,'00006','Pupusas','dulce',85],
+[16,'00007','Quesadilla','dulce',50],
+[17,'00008','Trenza Canela','dulce',290],
+[18,'00009','Trenza Canela Pasas Fruta','dulce',290],
+[19,'00010','Trenza Chiverri','dulce',290],
+[20,'00011','Trenza Coco Pasa Piña','dulce',290],
+[21,'00012','Trenza crema pastelera','dulce',290],
+[22,'00013','Trenza Dulce Leche','dulce',290],
+[23,'00015','Trenza manzana Canela','dulce',290],
+[24,'00016','Trenza Queso Crema','dulce',290],
+[25,'00017','Trenza queso Crema Fresa','dulce',290],
+[26,'00018','Trenza Queso Crema Piña','dulce',290],
+[27,'00019','Trenza Pupusa','dulce',290],
+[28,'00014','TRENZA DULCE SENCILLA','dulce',290],
+[29,'00020','Pan Cuadrado Dulce','dulce',290],
+[30,'00021','CANGREJO crema pastelera','dulce',85],
+[31,'00022','bonete salado / bollito','salada',40],
+[32,'00023','CANGREJO JAMON QUESO O','salada',85],
+[33,'00024','Manita aliñada','salada',200],
+[34,'00025','Pan Aliñado','salada',290],
+[35,'00026','Pizzitas','salada',100],
+[36,'00027','Pan Pinto','salada',150],
+[37,'00028','Pan Jamom Queso o tocineta','salada',290],
+[38,'00029','Pan Natillero','salada',290],
+[39,'00030','Trenza Carne','salada',290],
+[40,'00031','Trenza cebolla','salada',290],
+[41,'00032','Trenza Especies','salada',290],
+[42,'00033','Trenza Hojaldreada','salada',290],
+[43,'00034','Trenza Pizza','salada',290],
+[44,'00035','Trenza Pollo','salada',290],
+[45,'00036','Trenza queso crema jamon','salada',290],
+[46,'00037','Trenza carne frij','salada',290],
+[47,'00038','DONAS','salada',100],
+[48,'00179','=\'Panaderia 4\'!C49','',0],
+[49,'00039','=\'Panaderia 4\'!C50','',0],
+[50,'00040','=\'Panaderia 4\'!C51','',0],
+[51,'00041','=\'Panaderia 4\'!C52','',0],
+[52,'00042','=\'Panaderia 4\'!C53','',0],
+[53,'00043','=\'Panaderia 4\'!C54','',0],
+[54,'00044','=\'Panaderia 4\'!C55','',0],
+[55,'00045','cangrejo jamon uqueso especial','',0],
+[56,'00179','DONAS  PEQUEÑAS X UNIDAD','',0],
+[57,'00039','bERLINES','salada',100],
+[58,'00040','Especial pollo jamon','salada',150],
+[59,'00041','Especial queso crema y jamon','salada',150],
+[60,'00042','alfajor','',0],
+[61,'00043','nidos','',0],
+[62,'00044','EMPANADAS DULCES','',0],
+[63,'00045','TORTA CHILENA','',0],
+[64,'00046','Arrollado Queque','',0],
+[65,'','QUEQUE CHOCOLATE','',0],
+[66,'00048','cuña queque decorada','',0],
+[67,'00049','QUEQUE SECO PEQUEñO REDONDO','',0],
+[68,'','QUEQUE SECO MEDIANO','',0],
+[69,'00047','CUÑA QUEQUE SECO O CHOCOLATE','',0],
+[70,'00050','MUFFIN','',0],
+[71,'00051','Brownie','',0],
+[72,'00052','TAJADA DE QUEQUE VAINILLA','',0],
+[73,'00053','VOLCADO DE PIñA','',0],
+[74,'00054','Biscotela de 5','',0],
+[75,'00055','GALLETA DE PANADERIA DE 6','',0],
+[76,'00056','GALLETA PUNTO ROJO POR UNIDAD','',0],
+[77,'00057','GALLETA PASTA SECA SURTIDA MANI','',0],
+[78,'00058','ILUSTRADOS','',0],
+[79,'00059','GATO EMPACADO ROJO','',0],
+[80,'00060','Gato Blanco','',0],
+[81,'00061','ROSQUILLA DE COCO','',0],
+[82,'00062','TOSTADAS','',0],
+[83,'00063','Pan casero empacado dulce','',0],
+[84,'00064','Pan casero empacado salado','',0],
+[85,'00065','Empanada dulce empacada ( guayaba-piña)','',0],
+[86,'00078','Palitos de Pasta seco de chile y queso emp','',0],
+[87,'00067','Palmeras empacadas','',0],
+[88,'00068','Galleta julieta','',0],
+[89,'00069','Pan casero por unidad, "nuevo"','',0],
+[90,'00070','Pan integral','',0],
+[91,'00071','Pan cuadrado integral','',0],
+[92,'00072','Pan cuadrado','',0],
+[93,'','PAN MAIZ','',0],
+[94,'00337','Budin','',0],
+[95,'00074','INTEGRAL DE MANZANA','',0],
+[96,'00075','TAMAL ASADO','',0],
+[97,'00076','TAMAL MAICENA','',0],
+[98,'00077','TAMAL ZANAHORIA PIÑA','',0],
+[99,'00078','PALITOS DE QUESO EMPACADOS','',0],
+[100,'00079','Baguette tobella','',0],
+[101,'00080','Bocado de Angel','',0],
+[102,'00079','Baguette tobella','',0],
+[103,'00081','tamal elote','',0],
+[104,'00082','Queque yogurt','',0],
+[105,'00083','Queque Crema pastelera','',0],
+[106,'00084','Biscocho','',0],
+[107,'00085','Suspiros','',0],
+[108,'00086','Borracho','',0],
+[109,'00087','Cacho','',0],
+[110,'00088','Canastas de hojaldre','',0],
+[111,'00089','cremitas','',0],
+[112,'00091','cremitas cisne','',0],
+[113,'00092','empanada de pollo','',0],
+[114,'00093','enchiladas carne','',0],
+[115,'00094','enchiladas papa','',0],
+[116,'00095','flauta dulce','',0],
+[117,'00096','lazo de queso con jamon','',0],
+[118,'00097','orejas','',0],
+[119,'00098','palitos de queso de hojaldre','',0],
+[120,'00099','Pasteles de Hojaldre carne','',0],
+[121,'00100','Pasteles de Hojaldre Pollo','',0],
+[122,'00101','PAÑUELO  DULCE','',0],
+[123,'00104','Prusiano','',0],
+[124,'00105','Tartaleta Grande','',0],
+[125,'00130','TARTALTA PEQUEñA','',0],
+[126,'00106','Arrolado Canela "nuevo"','arrollado_canela_nuevo',130],
+[127,'00107','Cinamon Roll','',0],
+[128,'00108','Faja Ranchera(pollo,queso,cebollino,tocineta)','faja_ranchera',150],
+[129,'00109','Tico Carne','',0],
+[130,'00110','Tico Jamon','',0],
+[131,'00111','Pastel Cubano','',0],
+[132,'00315','COSTILLA EMPACADA CHEPITO 6 UDS','',0],
+[133,'00318','ACEMITAS','',0],
+[134,'00205','GALLETA SABOR PASAS CHEPITO','',0],
+[135,'00209','GALLETA DEDOS DE COCO CHEPITO','',0],
+[136,'00232','GALLET CHOCO CHPS 6 UDS','',0],
+[137,'00321','PUPUSAS EMPACADAS 5 UDS','',0],
+[138,'00322','GALLEA SABOR NATILLA CHEPITO','',0],
+[139,'00206','GALLETA DE MAICENA CHEPITO','',0],
+[140,'00239','PALITOS DE QUESO CHEPITO','',0],
+[141,'00323','QUESADILLA 8 UDS CHEPITO','',0],
+[142,'00241','PALITOS DE CANELA CHEPITO','',0],
+[143,'00210','GALLETA CHOCO FRESA CHEPITO','',0],
+[144,'00316','MEDIAS LUNAS 6 UDS','',0],
+[145,'00233','GALLETA DE NARANJA 6 UDS','',0],
+[146,'','Cuña chocolate','',0],
+[504,'00120','Baguette con queso','baguette',0],
+[505,'00120','Baguette con queso sabado','baguette',0],
+[506,'00120','Baguette con queso domingo','baguette',0],
+[507,'00121','Baguette sin queso','baguette',0],
+[508,'00121','Baguette sin queso sabado','baguette',0],
+[509,'00121','Baguette sin queso domingo','baguette',0],
+[510,'00123','Baguette cebolla','baguette',0],
+[511,'00123','Baguette cebolla sabado','baguette',0],
+[512,'00123','Baguette cebolla domingo','baguette',0],
+[513,'00147','Baguette ajonjoli','baguette',0],
+[514,'00147','Baguette ajonjoli sabado','baguette',0],
+[515,'00147','Baguette ajonjoli domingo','baguette',0],
+[516,'00122','Manita con queso','baguette',0],
+[517,'00122','Manita con queso sabado','baguette',0],
+[518,'00122','Manita con queso domingo','baguette',0],
+[519,'00128','Manita sin queso','baguette',0],
+[520,'00128','Manita sin queso sabado','baguette',0],
+[521,'00128','Manita sin queso domingo','baguette',0],
+[522,'00124','Lagartos','baguette',0],
+[523,'00124','Lagartos sabado','baguette',0],
+[524,'00124','Lagartos domingo','baguette',0],
+[525,'','Baguette premium','baguette',0],
+[526,'','Baguette premium sabado','baguette',0],
+[527,'','Baguette premium domingo','baguette',0],
+[528,'','Puntas con queso','baguette',0],
+[529,'','Puntas con queso sabado','baguette',0],
+[530,'','Puntas con queso domingo','baguette',0],
+[531,'','Puntas sin queso','baguette',0],
+[532,'','Puntas sin queso sabado','baguette',0],
+[533,'','Puntas sin queso domingo','baguette',0],
+[534,'','Trillizos con queso','baguette',0],
+[535,'','Trillizos con queso sabado','baguette',0],
+[536,'','Trillizos con queso domingo','baguette',0],
+[537,'','Trillizos sin queso','baguette',0],
+[538,'','Trillizos sin queso sabado','baguette',0],
+[539,'','Trillizos sin queso domingo','baguette',0],
+[540,'00134','la nacion','baguette',0],
+[541,'00136','la teja','baguette',0],
+[542,'00135','la nacion domingo','baguette',0],
+[543,'00137','la teja domingo','baguette',0]
+];
+/* ====================== ESTADO ====================== */
+// datos[fecha][sucursal][fila] = cantidad
+let datos = { };
+
+// Fecha en formato YYYY-MM-DD usando hora LOCAL (evita el corrimiento de día por UTC)
+function fechaISO(date){
+  const y=date.getFullYear(), m=String(date.getMonth()+1).padStart(2,'0'), d=String(date.getDate()).padStart(2,'0');
+  return `${y}-${m}-${d}`;
+}
+function hoyISO(){ return fechaISO(new Date()); }
+function mananaISO(){ const d=new Date(); d.setDate(d.getDate()+1); return fechaISO(d); }
+function formatFechaLarga(fechaStr){
+  return new Date(fechaStr+'T12:00:00').toLocaleDateString('es-CR',{day:'numeric',month:'long',year:'numeric'});
+}
+
+// Por defecto se abre en el día de MAÑANA, porque las dependientes ingresan
+// de noche la producción que se va a hacer al día siguiente.
+let fechaActual = mananaISO();
+let tabActiva = 'chepito1';
+let filtro = '';
+let saveTimer = null;
+
+// confirmaciones[fecha][sucursal] = {confirmado:true, hora:'...'}
+// Cuando una sucursal confirma, sus campos de cantidad quedan bloqueados
+// para que en el taller sepan que ya está completo y no va a cambiar.
+let confirmaciones = {};
+
+function estaConfirmado(fecha, sucursal){
+  return !!(confirmaciones[fecha] && confirmaciones[fecha][sucursal]);
+}
+function loadConfirmacionesLocal(){
+  try{
+    const raw = localStorage.getItem('chepito_confirmaciones');
+    if(raw) confirmaciones = JSON.parse(raw);
+  }catch(e){}
+}
+function saveConfirmacionesLocal(){
+  try{ localStorage.setItem('chepito_confirmaciones', JSON.stringify(confirmaciones)); }catch(e){}
+}
+async function loadConfirmacionesSupabase(fecha){
+  if(!useSupabase) return;
+  const {data, error} = await supa.from('confirmaciones').select('*').eq('fecha', fecha);
+  if(error){ console.error(error); return; }
+  if(!confirmaciones[fecha]) confirmaciones[fecha] = {};
+  (data||[]).forEach(r=>{ confirmaciones[fecha][r.sucursal] = {confirmado:r.confirmado, hora:r.hora}; });
+}
+async function setConfirmacion(fecha, sucursal, confirmado){
+  if(!confirmaciones[fecha]) confirmaciones[fecha] = {};
+  const hora = new Date().toLocaleString('es-CR',{dateStyle:'short',timeStyle:'short'});
+  confirmaciones[fecha][sucursal] = {confirmado, hora};
+  saveConfirmacionesLocal();
+  if(useSupabase){
+    const {error} = await supa.from('confirmaciones').upsert({fecha, sucursal, confirmado, hora}, {onConflict:'fecha,sucursal'});
+    if(error) console.error(error);
+  }
+  // Si con esto quedaron AMBAS sucursales confirmadas, se guarda el respaldo histórico
+  const c1 = confirmaciones[fecha] && confirmaciones[fecha]['chepito1'];
+  const c2 = confirmaciones[fecha] && confirmaciones[fecha]['chepito2'];
+  if(c1 && c1.confirmado && c2 && c2.confirmado){
+    await guardarHistorial(fecha);
+  }
+  renderAll();
+}
+
+/* ---- HISTORIAL: respaldo de la producción del día una vez que ambas sucursales confirman ---- */
+// historial[fecha] = {chepito1:{fila:cant,...}, chepito2:{...}, guardadoEn:'texto'}
+let historial = {};
+function loadHistorialLocal(){
+  try{
+    const raw = localStorage.getItem('chepito_historial');
+    if(raw) historial = JSON.parse(raw);
+  }catch(e){}
+}
+function saveHistorialLocal(){
+  try{ localStorage.setItem('chepito_historial', JSON.stringify(historial)); }catch(e){}
+}
+async function loadHistorialSupabase(){
+  if(!useSupabase) return;
+  const {data, error} = await supa.from('historial_produccion').select('*');
+  if(error){ console.error(error); return; }
+  historial = {};
+  (data||[]).forEach(r=>{ historial[r.fecha] = {...r.snapshot, guardadoEn:r.guardado_en}; });
+}
+async function guardarHistorial(fecha){
+  const guardadoEn = new Date().toLocaleString('es-CR',{dateStyle:'short',timeStyle:'short'});
+  const snapshot = {
+    chepito1: {...getDatos(fecha,'chepito1')},
+    chepito2: {...getDatos(fecha,'chepito2')},
+    receta: calcularRecetaResumen() // fecha siempre es la fechaActual en el momento de guardar
+  };
+  historial[fecha] = {...snapshot, guardadoEn};
+  saveHistorialLocal();
+  if(useSupabase){
+    const {error} = await supa.from('historial_produccion').upsert(
+      {fecha, snapshot, guardado_en:guardadoEn}, {onConflict:'fecha'});
+    if(error) console.error(error);
+  }
+}
+
+/* ---- IMPRESIÓN: si ya se imprimió y alguien cambia algo, avisar y desmarcar ---- */
+// impresos[fecha] = {impreso:true, hora:'texto'}
+let impresos = {};
+function loadImpresosLocal(){
+  try{
+    const raw = localStorage.getItem('chepito_impresos');
+    if(raw) impresos = JSON.parse(raw);
+  }catch(e){}
+}
+function saveImpresosLocal(){
+  try{ localStorage.setItem('chepito_impresos', JSON.stringify(impresos)); }catch(e){}
+}
+async function loadImpresosSupabase(fecha){
+  if(!useSupabase) return;
+  const {data, error} = await supa.from('impresos').select('*').eq('fecha', fecha).maybeSingle();
+  if(error && error.code!=='PGRST116'){ console.error(error); return; }
+  if(data) impresos[fecha] = {impreso:data.impreso, hora:data.hora};
+}
+async function marcarImpreso(fecha){
+  const hora = new Date().toLocaleString('es-CR',{dateStyle:'short',timeStyle:'short'});
+  impresos[fecha] = {impreso:true, hora};
+  saveImpresosLocal();
+  if(useSupabase){
+    const {error} = await supa.from('impresos').upsert({fecha, impreso:true, hora}, {onConflict:'fecha'});
+    if(error) console.error(error);
+  }
+}
+async function desmarcarImpreso(fecha){
+  if(!impresos[fecha] || !impresos[fecha].impreso) return;
+  impresos[fecha] = {impreso:false, hora:impresos[fecha].hora};
+  saveImpresosLocal();
+  if(useSupabase){
+    const {error} = await supa.from('impresos').upsert({fecha, impreso:false, hora:impresos[fecha].hora}, {onConflict:'fecha'});
+    if(error) console.error(error);
+  }
+}
+function onImprimir(){
+  if(tabActiva==='historial'){
+    if(!historialAbierto){ alert('Abrí el día que querés guardar/imprimir del historial (hacé clic sobre la fecha) y volvé a darle a Imprimir.'); return; }
+    window.print();
+    return;
+  }
+  marcarImpreso(fechaActual);
+  window.print();
+  renderAll();
+}
+
+// Revisa todos los productos de molde compartido: devuelve los que NO cuadran (no son múltiplo del molde)
+function loteProblemas(fecha){
+  const problemas = [];
+  Object.keys(lotesCompartidos).forEach(filaStr=>{
+    const fila = Number(filaStr);
+    const lote = lotesCompartidos[fila];
+    if(!lote) return;
+    const v1 = getDatos(fecha,'chepito1')[fila] || 0;
+    const v2 = getDatos(fecha,'chepito2')[fila] || 0;
+    const total = v1+v2;
+    if(total>0 && total % lote !== 0){
+      const nombreProd = (allCatalogRows().find(c=>c.fila===fila)||{}).nombre || ('producto #'+fila);
+      problemas.push(`${cap(nombreProd)}: Chepito 1 = ${v1}, Chepito 2 = ${v2} (suman ${total}, el molde es de ${lote})`);
+    }
+  });
+  return problemas;
+}
+
+function onConfirmarProduccion(sucursal){
+  const etiqueta = sucursal==='chepito1' ? 'Chepito 1' : 'Chepito 2';
+  const problemas = loteProblemas(fechaActual);
+  if(problemas.length){
+    alert('🚫 No se puede confirmar todavía.\n\nHay productos de molde compartido que no cuadran entre Chepito 1 y Chepito 2:\n\n' + problemas.join('\n') + '\n\nCoordinate con la otra sucursal para arreglar las cantidades y volvé a intentar.');
+    return;
+  }
+  if(!confirm(`¿Confirmás que ${etiqueta} ya terminó de ingresar toda la producción para el ${formatFechaLarga(fechaActual)}?\n\nDespués de confirmar, los campos quedan bloqueados y no se van a poder cambiar hasta que le des "Desbloquear".`)) return;
+  setConfirmacion(fechaActual, sucursal, true);
+}
+function onDesbloquearProduccion(sucursal){
+  const etiqueta = sucursal==='chepito1' ? 'Chepito 1' : 'Chepito 2';
+  if(!confirm(`¿Desbloquear ${etiqueta} para corregir la producción del ${formatFechaLarga(fechaActual)}? Recordá volver a confirmar cuando termines.`)) return;
+  setConfirmacion(fechaActual, sucursal, false);
+}
+
+// overrides[fila] = {nombre, codigo, familia, peso, activo}
+// Permite: cambiar familia/peso de un producto base, desactivarlo (quitarlo),
+// o agregar productos nuevos (fila >= 90000) que no existían en el Excel original.
+let overrides = {};
+let nextCustomId = 90001;
+
+const GRUPOS = [
+  {key:'salada', label:'🥖 Masa Salada'},
+  {key:'dulce', label:'🍩 Masa Dulce'},
+  {key:'faja_ranchera', label:'🌯 Faja Ranchera'},
+  {key:'arrollado_canela_nuevo', label:'🥐 Arrollado Canela'},
+  {key:'baguette', label:'🥖 Baguette / Mañana-Tarde'},
+  {key:null, label:'📦 Otros / Empacados'}
+];
+const FAMILIAS_EDITABLES = [
+  {key:'salada', label:'Masa Salada'},
+  {key:'dulce', label:'Masa Dulce'},
+  {key:'faja_ranchera', label:'Faja Ranchera'},
+  {key:'arrollado_canela_nuevo', label:'Arrollado Canela'},
+  {key:'baguette', label:'Baguette / Mañana-Tarde'},
+  {key:'', label:'Otros / Empacados'}
+];
+
+/* ---- Catálogo efectivo = BASE_CATALOG + overrides (ediciones/altas/bajas) ---- */
+function allCatalogRows(){
+  const map = {};
+  BASE_CATALOG.forEach(c=>{
+    map[c[0]] = {fila:c[0], codigo:c[1], nombre:c[2], familia:c[3]||'', peso:c[4], activo:true, base:true};
+  });
+  Object.keys(overrides).forEach(filaStr=>{
+    const fila = Number(filaStr);
+    const ov = overrides[filaStr];
+    if(map[fila]){
+      map[fila] = {...map[fila], ...ov, fila};
+    } else {
+      map[fila] = {fila, codigo:ov.codigo||'', nombre:ov.nombre||'(sin nombre)', familia:ov.familia||'', peso:ov.peso||0, activo: ov.activo!==false, base:false};
+    }
+  });
+  return Object.values(map).sort((a,b)=>a.fila-b.fila);
+}
+function effectiveCatalog(){
+  return allCatalogRows().filter(c=>c.activo!==false);
+}
+
+function loadOverridesLocal(){
+  try{
+    const raw = localStorage.getItem('chepito_catalogo_overrides');
+    if(raw) overrides = JSON.parse(raw);
+  }catch(e){}
+}
+function saveOverridesLocal(){
+  try{ localStorage.setItem('chepito_catalogo_overrides', JSON.stringify(overrides)); }catch(e){}
+}
+async function loadOverridesSupabase(){
+  if(!useSupabase) return;
+  const {data, error} = await supa.from('catalogo_overrides').select('*');
+  if(error){ console.error(error); return; }
+  overrides = {};
+  (data||[]).forEach(r=>{
+    overrides[r.fila] = {nombre:r.nombre, codigo:r.codigo, familia:r.familia, peso:r.peso, activo:r.activo};
+    if(r.fila >= nextCustomId) nextCustomId = r.fila+1;
+  });
+}
+async function guardarOverride(fila, cambios){
+  const fc = allCatalogRows().find(c=>c.fila===fila) || {fila};
+  const merged = {nombre:fc.nombre, codigo:fc.codigo, familia:fc.familia, peso:fc.peso, activo:fc.activo!==false, ...cambios};
+  overrides[fila] = merged;
+  saveOverridesLocal();
+  if(useSupabase){
+    const {error} = await supa.from('catalogo_overrides').upsert({fila, ...merged}, {onConflict:'fila'});
+    if(error) console.error(error);
+  }
+}
+
+function agregarProductoNuevo(nombre, peso, familia, codigo){
+  const fila = nextCustomId++;
+  guardarOverride(fila, {nombre, codigo:codigo||'', familia, peso:Number(peso)||0, activo:true});
+  renderAll();
+}
+function quitarProducto(fila){
+  guardarOverride(fila, {activo:false});
+  renderAll();
+}
+function restaurarProducto(fila){
+  guardarOverride(fila, {activo:true});
+  renderAll();
+}
+function cambiarFamilia(fila, familia){
+  guardarOverride(fila, {familia});
+  renderAll();
+}
+function cambiarPeso(fila, peso){
+  guardarOverride(fila, {peso:Number(peso)||0});
+  renderAll();
+}
+// ---- Códigos INDEPENDIENTES por sucursal (Chepito 1 y Chepito 2 pueden tener códigos distintos) ----
+// codigosSucursal[sucursal][fila] = codigo
+let codigosSucursal = {chepito1:{}, chepito2:{}};
+
+function codigoDe(fila, sucursal){
+  const propio = codigosSucursal[sucursal] && codigosSucursal[sucursal][fila];
+  if(propio!==undefined && propio!==null) return propio;
+  const fc = allCatalogRows().find(c=>c.fila===fila);
+  return fc ? (fc.codigo||'') : '';
+}
+
+function loadCodigosLocal(){
+  try{
+    const raw = localStorage.getItem('chepito_codigos_sucursal');
+    if(raw) codigosSucursal = JSON.parse(raw);
+  }catch(e){}
+  if(!codigosSucursal.chepito1) codigosSucursal.chepito1 = {};
+  if(!codigosSucursal.chepito2) codigosSucursal.chepito2 = {};
+}
+function saveCodigosLocal(){
+  try{ localStorage.setItem('chepito_codigos_sucursal', JSON.stringify(codigosSucursal)); }catch(e){}
+}
+async function loadCodigosSupabase(){
+  if(!useSupabase) return;
+  const {data, error} = await supa.from('codigos_sucursal').select('*');
+  if(error){ console.error(error); return; }
+  codigosSucursal = {chepito1:{}, chepito2:{}};
+  (data||[]).forEach(r=>{
+    if(!codigosSucursal[r.sucursal]) codigosSucursal[r.sucursal] = {};
+    codigosSucursal[r.sucursal][r.fila] = r.codigo;
+  });
+}
+async function cambiarCodigoSucursal(fila, sucursal, codigo){
+  const limpio = (codigo||'').toString().trim();
+  if(!codigosSucursal[sucursal]) codigosSucursal[sucursal] = {};
+  codigosSucursal[sucursal][fila] = limpio;
+  saveCodigosLocal();
+  renderAll();
+  if(useSupabase){
+    const {error} = await supa.from('codigos_sucursal').upsert({fila, sucursal, codigo:limpio}, {onConflict:'fila,sucursal'});
+    if(error) console.error(error);
+  }
+}
+
+function getDatos(fecha, sucursal){
+  if(!datos[fecha]) datos[fecha] = {};
+  if(!datos[fecha][sucursal]) datos[fecha][sucursal] = {};
+  return datos[fecha][sucursal];
+}
+
+function localKey(fecha){ return 'chepito_produccion_' + fecha; }
+
+function loadLocal(fecha){
+  try{
+    const raw = localStorage.getItem(localKey(fecha));
+    if(raw) datos[fecha] = JSON.parse(raw);
+  }catch(e){}
+}
+function saveLocal(fecha){
+  try{ localStorage.setItem(localKey(fecha), JSON.stringify(datos[fecha]||{})); }catch(e){}
+}
+
+async function loadFromSupabase(fecha){
+  if(!useSupabase) return;
+  setStatus('cargando...', '');
+  const {data, error} = await supa.from('produccion').select('*').eq('fecha', fecha);
+  if(error){ setStatus('error al cargar', 'err'); console.error(error); return; }
+  datos[fecha] = {};
+  (data||[]).forEach(r=>{
+    if(!datos[fecha][r.sucursal]) datos[fecha][r.sucursal] = {};
+    datos[fecha][r.sucursal][r.fila] = r.cantidad;
+  });
+  setStatus('al día', 'ok');
+}
+
+async function guardarCelda(fecha, sucursal, fila, cantidad, inputEl){
+  // Producto de molde compartido: si no cuadra con la otra sucursal, se RECHAZA (no se guarda)
+  const lote = lotesCompartidos[fila] || 0;
+  if(lote>0 && cantidad>0){
+    const otraSucursal = sucursal==='chepito1' ? 'chepito2' : 'chepito1';
+    const etiquetaOtra = otraSucursal==='chepito1' ? 'Chepito 1' : 'Chepito 2';
+    const otraVal = getDatos(fecha, otraSucursal)[fila] || 0;
+    const total = cantidad + otraVal;
+    const nombreProd = (allCatalogRows().find(c=>c.fila===fila)||{}).nombre || 'este producto';
+    if(total % lote !== 0){
+      alert(`🚫 NO SE GUARDÓ — molde compartido\n\n"${cap(nombreProd)}" sale en moldes de ${lote}.\n\nPusiste ${cantidad} y ${etiquetaOtra} tiene ${otraVal} → entre las dos suman ${total}, que NO es múltiplo de ${lote}.\n\nCoordiná con ${etiquetaOtra} por teléfono o en persona para que el total dé ${Math.ceil(total/lote)*lote} o ${Math.max(0,Math.floor(total/lote)*lote)}, y volvé a escribir la cantidad correcta.`);
+      if(inputEl) inputEl.value = getDatos(fecha, sucursal)[fila] || '';
+      return false; // no se guarda nada
+    }
+  }
+
+  getDatos(fecha, sucursal)[fila] = cantidad;
+  saveLocal(fecha);
+
+  // Si ya se había impreso este día, avisar que hay que reimprimir
+  if(impresos[fecha] && impresos[fecha].impreso){
+    alert('⚠️ Ya se había impreso la producción/receta de este día.\n\nComo acabás de cambiar algo, avisale al taller para que vuelvan a imprimir la hoja actualizada.');
+    desmarcarImpreso(fecha);
+  }
+  // Si ya existía un respaldo confirmado para este día, se actualiza con el cambio
+  if(historial[fecha]){
+    guardarHistorial(fecha);
+  }
+
+  renderAll();
+  if(!useSupabase) return;
+  setStatus('guardando...', '');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    const {error} = await supa.from('produccion').upsert({
+      fecha, sucursal, fila, cantidad
+    }, {onConflict:'fecha,sucursal,fila'});
+    if(error){ setStatus('error al guardar', 'err'); console.error(error); }
+    else setStatus('guardado ✓', 'ok');
+  }, 350);
+}
+
+// Guarda la cantidad y mueve el cursor al siguiente producto (como al presionar Enter en Excel)
+async function guardarCeldaYAvanzar(fecha, sucursal, fila, cantidad, inputEl){
+  const container = inputEl.closest('.view');
+  const inputsAntes = container ? Array.from(container.querySelectorAll('input[type=number]')) : [];
+  const idx = inputsAntes.indexOf(inputEl);
+  const resultado = await guardarCelda(fecha, sucursal, fila, cantidad, inputEl);
+  if(resultado===false) return; // se rechazó (molde compartido no cuadra) — no avanza, se queda para corregir
+  if(container && idx>-1){
+    const inputsDespues = Array.from(container.querySelectorAll('input[type=number]'));
+    let siguiente = idx+1;
+    while(siguiente < inputsDespues.length && inputsDespues[siguiente].disabled) siguiente++;
+    if(siguiente < inputsDespues.length){
+      inputsDespues[siguiente].focus();
+      inputsDespues[siguiente].select();
+    }
+  }
+}
+
+// Plantilla de cantidades de baguette (calculadas del Excel: Cantidad ingresada - Ajuste = Cantidad final)
+// fila -> [chepito1, chepito2]
+const BAGUETTE_TEMPLATE = {
+  504:[20,55], 505:[20,75], 506:[45,75],       // Baguette con queso: normal / sabado / domingo
+  507:[10,35], 508:[35,35], 509:[25,25],       // Baguette sin queso
+  510:[5,5],   511:[5,5],   512:[5,10],        // Baguette cebolla
+  513:[0,0],   514:[0,0],   515:[0,0],         // Baguette ajonjoli
+  516:[5,8],   517:[5,8],   518:[5,8],         // Manita con queso
+  519:[5,2],   520:[5,2],   521:[5,2],         // Manita sin queso
+  522:[6,9],   523:[6,10],  524:[6,13],        // Lagartos
+  525:[0,0],   526:[5,10],  527:[5,10],        // Baguette premium
+  528:[3,3],   529:[3,3],   530:[3,3],         // Puntas con queso
+  531:[0,3],   532:[0,3],   533:[0,3],         // Puntas sin queso
+  534:[2,4],   535:[2,4],   536:[2,4],         // Trillizos con queso
+  537:[2,3],   538:[2,3],   539:[2,3]          // Trillizos sin queso
+};
+
+async function aplicarPlantillaBaguetteSiVacio(){
+  const registros = [];
+  for(const filaStr in BAGUETTE_TEMPLATE){
+    const fila = Number(filaStr);
+    const [c1, c2] = BAGUETTE_TEMPLATE[filaStr];
+    const d1 = getDatos(fechaActual,'chepito1');
+    const d2 = getDatos(fechaActual,'chepito2');
+    if(c1>0 && !d1[fila]){ d1[fila] = c1; registros.push({fecha:fechaActual, sucursal:'chepito1', fila, cantidad:c1}); }
+    if(c2>0 && !d2[fila]){ d2[fila] = c2; registros.push({fecha:fechaActual, sucursal:'chepito2', fila, cantidad:c2}); }
+  }
+  if(registros.length===0) return;
+  saveLocal(fechaActual);
+  if(useSupabase){
+    const {error} = await supa.from('produccion').upsert(registros, {onConflict:'fecha,sucursal,fila'});
+    if(error) console.error(error);
+  }
+}
+
+function setStatus(text, cls){
+  const el = document.getElementById('saveStatus');
+  el.textContent = text;
+  el.className = 'status ' + (cls||'');
+}
+
+/* ====================== RENDER: ENTRADA POR SUCURSAL ====================== */
+function renderEntrada(sucursal, containerId){
+  const cont = document.getElementById(containerId);
+  const d = getDatos(fechaActual, sucursal);
+  const f = filtro.trim().toLowerCase();
+  const catalogo = effectiveCatalog();
+  const etiqueta = sucursal==='chepito1' ? 'Chepito 1' : 'Chepito 2';
+  const conf = confirmaciones[fechaActual] && confirmaciones[fechaActual][sucursal];
+  const bloqueado = !!(conf && conf.confirmado);
+  let html = '';
+
+  if(bloqueado){
+    html += `<div class="banner-confirmado">
+      ✅ <strong>${etiqueta} confirmó</strong> la producción del ${formatFechaLarga(fechaActual)} (${conf.hora}). Los campos están bloqueados.
+      <button onclick="onDesbloquearProduccion('${sucursal}')">🔓 Desbloquear para corregir</button>
+    </div>`;
+  } else {
+    html += `<div class="banner-pendiente">
+      ⏳ Todavía falta confirmar la producción de <strong>${etiqueta}</strong> para el ${formatFechaLarga(fechaActual)}.
+      <button onclick="onConfirmarProduccion('${sucursal}')">✅ Ya terminé — Confirmar</button>
+    </div>`;
+  }
+
+  GRUPOS.forEach(g=>{
+    const items = catalogo.filter(c=>{
+      const fam = c.familia || null;
+      if(fam !== g.key) return false;
+      if(f && !c.nombre.toLowerCase().includes(f)) return false;
+      return true;
+    }).sort((a,b)=> a.nombre.localeCompare(b.nombre, 'es', {sensitivity:'base'}));
+    if(items.length===0) return;
+    html += `<div class="grupo"><h2>${g.label}</h2>`;
+    items.forEach(c=>{
+      const val = d[c.fila] || '';
+      const codigoActual = codigoDe(c.fila, sucursal);
+      const sinCodigo = !codigoActual;
+      const esProductoBloqueado = PRODUCTOS_CANTIDAD_BLOQUEADA.includes(c.fila) && rolActual!=='admin';
+      const dis = (bloqueado || esProductoBloqueado) ? 'disabled' : '';
+      const tituloBloqueo = esProductoBloqueado ? 'Solo Admin puede cambiar esta cantidad' : '';
+
+      const lote = lotesCompartidos[c.fila] || 0;
+      let avisoLote = '';
+      if(lote>0){
+        const otraSucursal = sucursal==='chepito1' ? 'chepito2' : 'chepito1';
+        const otraVal = getDatos(fechaActual, otraSucursal)[c.fila] || 0;
+        const total = (val||0) + otraVal;
+        const etiquetaOtra = otraSucursal==='chepito1' ? 'Chepito 1' : 'Chepito 2';
+        if(total>0 && total % lote !== 0){
+          avisoLote = `<div class="aviso-lote mal">🧩 Molde de ${lote} — Chepito 1+2 suman ${total}, no cuadra. Coordiná con ${etiquetaOtra} (tiene ${otraVal}).</div>`;
+        } else if(total>0 && total % lote === 0){
+          avisoLote = `<div class="aviso-lote ok">🧩 Molde de ${lote} — cuadra perfecto (${total} entre las dos sucursales).</div>`;
+        } else {
+          avisoLote = `<div class="aviso-lote info">🧩 Este producto sale en moldes de ${lote} — coordiná con ${etiquetaOtra} antes de pedir.</div>`;
+        }
+      }
+
+      html += `<div class="fila-wrap">
+      <div class="fila">
+        <input type="text" class="codigo-input ${sinCodigo?'falta':''}" value="${codigoActual||''}" ${dis}
+          placeholder="cód." title="${sinCodigo?'Falta el código — necesario para el TXT':''}"
+          onchange="cambiarCodigoSucursal(${c.fila}, '${sucursal}', this.value)">
+        <span class="nombre">${cap(c.nombre)}${esProductoBloqueado?' 🔒':''}</span>
+        <input type="number" min="0" step="1" inputmode="numeric" value="${val}" ${dis} title="${tituloBloqueo}"
+          data-fila="${c.fila}" data-sucursal="${sucursal}"
+          onchange="guardarCelda(fechaActual,'${sucursal}',${c.fila},parseFloat(this.value)||0,this)"
+          onkeydown="if(event.key==='Enter'){event.preventDefault(); guardarCeldaYAvanzar(fechaActual,'${sucursal}',${c.fila},parseFloat(this.value)||0,this);}">
+      </div>
+      ${avisoLote}
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  if(catalogo.length===0) html += '<div class="empty">Sin productos que coincidan con la búsqueda.</div>';
+  cont.innerHTML = html;
+}
+
+/* ====================== RENDER: CONSOLIDADO ====================== */
+function totalProducto(fila){
+  const d1 = getDatos(fechaActual,'chepito1')[fila] || 0;
+  const d2 = getDatos(fechaActual,'chepito2')[fila] || 0;
+  return {c1:d1, c2:d2, total:d1+d2};
+}
+
+// Resumen de si Chepito 1 y Chepito 2 ya confirmaron la producción del día (para consolidado/receta/impresión)
+function estadoConfirmacionHTML(){
+  const c1 = confirmaciones[fechaActual] && confirmaciones[fechaActual]['chepito1'];
+  const c2 = confirmaciones[fechaActual] && confirmaciones[fechaActual]['chepito2'];
+  const ok1 = !!(c1 && c1.confirmado), ok2 = !!(c2 && c2.confirmado);
+  const badge = (ok, etiqueta, hora) => `<span class="estado-sucursal ${ok?'ok':'pendiente'}">${ok?'✅':'⏳'} ${etiqueta}${ok?` confirmado (${hora})`:' pendiente'}</span>`;
+  const ambos = ok1 && ok2;
+  const imp = impresos[fechaActual];
+  const yaImpreso = !!(imp && imp.impreso);
+  const badgeImpreso = `<span class="estado-sucursal ${yaImpreso?'ok':'pendiente'}">${yaImpreso?`🖨️ Impreso (${imp.hora})`:'🖨️ Sin imprimir'}</span>`;
+  return `<div class="${ambos?'banner-confirmado':'banner-pendiente'}" style="gap:14px;">
+    <div>${ambos ? '✅ <strong>Ambas sucursales confirmaron</strong> — se puede imprimir con confianza.' : '⚠️ <strong>Todavía falta confirmar</strong> — puede que falten datos por ingresar.'}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      ${badge(ok1,'Chepito 1', c1?c1.hora:'')}
+      ${badge(ok2,'Chepito 2', c2?c2.hora:'')}
+      ${badgeImpreso}
+    </div>
+  </div>`;
+}
+
+function renderConsolidado(){
+  const cont = document.getElementById('viewConsolidado');
+  const f = filtro.trim().toLowerCase();
+  let rows = '';
+  let granTotal = 0;
+  let filas = 0;
+  let html = estadoConfirmacionHTML();
+  effectiveCatalog().forEach(c=>{
+    if(f && !c.nombre.toLowerCase().includes(f)) return;
+    const t = totalProducto(c.fila);
+    if(t.total<=0) return;
+    filas++;
+    granTotal += t.total;
+    const cod1 = codigoDe(c.fila,'chepito1');
+    const cod2 = codigoDe(c.fila,'chepito2');
+    const codTxt = (cod1===cod2) ? (cod1||'') : `<span title="Chepito 1">${cod1||'—'}</span> / <span title="Chepito 2">${cod2||'—'}</span>`;
+    rows += `<tr><td>${codTxt}</td><td>${cap(c.nombre)}</td>
+      <td class="num">${t.c1||''}</td><td class="num">${t.c2||''}</td>
+      <td class="num"><strong>${t.total||''}</strong></td></tr>`;
+  });
+  if(filas===0){
+    cont.innerHTML = html + '<div class="empty" style="padding:30px;">No hay producción registrada para este día todavía.</div>';
+    return;
+  }
+  cont.innerHTML = html + `
+    <table>
+      <thead><tr><th>#</th><th>Producto</th><th>Chepito 1</th><th>Chepito 2</th><th>Total</th></tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr class="total"><td colspan="4">TOTAL UNIDADES</td><td class="num">${granTotal}</td></tr></tfoot>
+    </table>`;
+}
+
+/* ====================== RECETA (replica fórmulas de pdcon) ====================== */
+function productosFamilia(fam){
+  return effectiveCatalog().filter(c=>c.familia===fam).map(c=>{
+    const cant = totalProducto(c.fila).total;
+    return {nombre:c.nombre, codigo:c.codigo, peso:c.peso, cantidad:cant, total: cant*c.peso};
+  });
+}
+function sumFamilia(fam){
+  const items = productosFamilia(fam);
+  let totalUnid=0, totalPeso=0;
+  items.forEach(i=>{ totalUnid+=i.cantidad; totalPeso+=i.total; });
+  return {unidades: totalUnid, gramos: totalPeso, items};
+}
+
+function tablaProduccion(items){
+  const activos = items.filter(i=>i.cantidad>0);
+  if(activos.length===0) return '<div class="empty" style="padding:10px;">No hay producción registrada hoy para esta masa.</div>';
+  let rows = activos.map(i=>`<tr><td>${cap(i.nombre)}</td><td class="num">${i.peso} g</td>
+    <td class="centro">${i.cantidad}</td><td class="num"><strong>${fmtG(i.total)}</strong></td></tr>`).join('');
+  const sumaTotal = activos.reduce((s,i)=>s+i.total,0);
+  return `<table class="tabla-prod" style="margin-top:8px;margin-bottom:4px;">
+    <thead><tr><th>Producto</th><th>Peso unit.</th><th class="centro">Cantidad a producir</th><th>Total</th></tr></thead>
+    <tbody>${rows}</tbody>
+    <tfoot><tr class="total"><td colspan="3">TOTAL MASA</td><td class="num">${fmtG(sumaTotal)}</td></tr></tfoot>
+  </table>`;
+}
+
+// Calcula el resumen de receta (igual que la pestaña Receta del día) para el día actualmente seleccionado.
+// Se usa tanto para mostrar en pantalla como para guardar en el respaldo del historial.
+function calcularRecetaResumen(){
+  const salada = sumFamilia('salada');
+  const D42 = salada.gramos;
+  const harinaS = D42*0.5796, sal = D42*0.0145, azucarS = harinaS*5/100,
+        levaduraS = harinaS*2.5/100, mejoranteS = D42*0.005822, margarinaS = D42*0.0522,
+        quesoS = D42*0.02902, huevoS = D42*0.02902, aguaS = D42*0.27245, propinatoS = harinaS*0.3/100;
+  const totalS = harinaS+sal+azucarS+levaduraS+mejoranteS+margarinaS+quesoS+huevoS+aguaS;
+
+  const dulce = sumFamilia('dulce');
+  const D84 = dulce.gramos;
+  const harinaD = D84*0.565, azucarD = D84*0.1412, huevoD = D84*0.05649, margarinaD = D84*0.05082,
+        levaduraD = harinaD*2.7/100, mejoranteD = D84*0.005671, aguaD = D84*0.16947,
+        vainillaD = D84*0.002855, propinatoD = harinaD*0.3/100;
+  const totalD = harinaD+azucarD+huevoD+margarinaD+levaduraD+mejoranteD+aguaD+vainillaD;
+
+  const fr = sumFamilia('faja_ranchera');
+  const B149 = fr.unidades * 150;
+
+  const ac = sumFamilia('arrollado_canela_nuevo');
+  const B159 = ac.unidades * 130;
+
+  return {
+    salada: {unidades:salada.unidades, gramos:D42, ingredientes:[
+      ['Harina', harinaS], ['Sal', sal], ['Azúcar', azucarS], ['Levadura', levaduraS],
+      ['Mejorante', mejoranteS], ['Margarina', margarinaS], ['Queso', quesoS], ['Huevo', huevoS],
+      ['Agua', aguaS], ['Propinato', propinatoS], ['TOTAL MASA', totalS]
+    ]},
+    dulce: {unidades:dulce.unidades, gramos:D84, ingredientes:[
+      ['Harina', harinaD], ['Azúcar', azucarD], ['Huevo', huevoD], ['Margarina', margarinaD],
+      ['Levadura', levaduraD], ['Mejorante', mejoranteD], ['Agua', aguaD], ['Vainilla', vainillaD],
+      ['Propinato', propinatoD], ['TOTAL MASA', totalD]
+    ]},
+    faja_ranchera: {unidades:fr.unidades, gramos:B149, ingredientes:[
+      ['Harina harisol winter', B149*0.57], ['Azúcar', B149*0.06], ['Margarina', B149*0.06],
+      ['Aceite', B149*0.06], ['Sal', B149*0.01], ['Agua', B149*0.23], ['Levadura salada', B149*0.01],
+      ['TOTAL MASA', B149]
+    ]},
+    arrollado_canela_nuevo: {unidades:ac.unidades, gramos:B159, ingredientes:[
+      ['Harina Harisol', B159*0.48], ['Agua', B159*0.29], ['Azúcar', B159*0.1],
+      ['Levadura', B159*0.02], ['Margarina', B159*0.12], ['TOTAL MASA', B159]
+    ]}
+  };
+}
+
+function renderReceta(){
+  const cont = document.getElementById('viewReceta');
+  let html = estadoConfirmacionHTML();
+  const R = calcularRecetaResumen();
+
+  // --- MASA SALADA ---
+  const salada = sumFamilia('salada');
+  if(salada.unidades>0) html += recetaCard('Masa Salada', `${R.salada.unidades} unidades · ${(R.salada.gramos/1000).toFixed(1)} kg de masa total`,
+    tablaProduccion(salada.items), R.salada.ingredientes);
+
+  // --- MASA DULCE ---
+  const dulce = sumFamilia('dulce');
+  if(dulce.unidades>0) html += recetaCard('Masa Dulce', `${R.dulce.unidades} unidades · ${(R.dulce.gramos/1000).toFixed(1)} kg de masa total`,
+    tablaProduccion(dulce.items), R.dulce.ingredientes);
+
+  // --- FAJA RANCHERA ---
+  const fr = sumFamilia('faja_ranchera');
+  if(fr.unidades>0) html += recetaCard('Faja Ranchera', `${R.faja_ranchera.unidades} unidades × 150g`,
+    tablaProduccion(fr.items), R.faja_ranchera.ingredientes);
+
+  // --- ARROLLADO CANELA NUEVO ---
+  const ac = sumFamilia('arrollado_canela_nuevo');
+  if(ac.unidades>0) html += recetaCard('Arrollado Canela', `${R.arrollado_canela_nuevo.unidades} unidades × 130g`,
+    tablaProduccion(ac.items), R.arrollado_canela_nuevo.ingredientes);
+
+  // --- RESUMEN BAGUETTE ---
+  const baguetteItems = effectiveCatalog().filter(c=>c.familia==='baguette');
+  let bagRows = '';
+  let bagTotal = 0;
+  baguetteItems.forEach(c=>{
+    const t = totalProducto(c.fila).total;
+    if(t>0){ bagRows += `<tr><td>${cap(c.nombre)}</td><td class="num"><strong>${t} u</strong></td></tr>`; bagTotal+=t; }
+  });
+  if(bagRows){
+    html += `<div class="receta-card no-imprimir"><h3>🥖 Baguette / Mañana-Tarde</h3>
+      <div class="meta">Conteo del día — ${bagTotal} unidades en total (no lleva fórmula de masa propia)</div>
+      <table class="tabla-ing"><tbody>${bagRows}</tbody></table></div>`;
+  }
+
+  // --- RESUMEN OTROS / EMPACADOS ---
+  const otros = effectiveCatalog().filter(c=>!c.familia);
+  let otrosRows = '';
+  let otrosTotal = 0;
+  otros.forEach(c=>{
+    const t = totalProducto(c.fila).total;
+    if(t>0){ otrosRows += `<tr><td>${cap(c.nombre)}</td><td class="num"><strong>${t} u</strong></td></tr>`; otrosTotal+=t; }
+  });
+  if(otrosRows){
+    html += `<div class="receta-card"><h3>📦 Otros / Empacados (sin receta asociada)</h3>
+      <div class="meta">Conteo informativo — ${otrosTotal} unidades en total</div>
+      <table class="tabla-ing"><tbody>${otrosRows}</tbody></table></div>`;
+  }
+  const banner = estadoConfirmacionHTML();
+  if(html===banner){
+    html += '<div class="empty" style="padding:30px;">No hay producción registrada para este día todavía.</div>';
+  }
+  cont.innerHTML = html;
+}
+
+function recetaCard(titulo, meta, tablaHtml, ingredientes){
+  let filas = ingredientes.map(([n,v])=>
+    `<tr><td>${n}</td><td class="num"><strong>${fmtG(v)}</strong></td></tr>`).join('');
+  const tablaIng = `<table class="tabla-ing"><tbody>${filas}</tbody></table>`;
+  return `<div class="receta-card"><h3>${titulo}</h3><div class="meta">${meta}</div>
+    ${tablaHtml}
+    <div style="margin-top:10px;font-size:13px;font-weight:700;color:var(--accent);text-align:center;">Ingredientes necesarios:</div>
+    ${tablaIng}</div>`;
+}
+
+// Primera letra mayúscula, resto minúscula (para mostrar nombres de forma consistente)
+function cap(s){
+  if(!s) return s;
+  return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+}
+
+function fmtG(v){
+  if(v>=1000) return (v/1000).toFixed(2)+' kg';
+  return Math.round(v)+' g';
+}
+
+/* ====================== RENDER: GESTIÓN DE PRODUCTOS ====================== */
+function renderProductos(){
+  const cont = document.getElementById('viewProductos');
+  const f = filtro.trim().toLowerCase();
+  const filas = allCatalogRows()
+    .filter(c=> !f || c.nombre.toLowerCase().includes(f))
+    .sort((a,b)=> a.nombre.localeCompare(b.nombre, 'es', {sensitivity:'base'}));
+
+  let formHtml = `
+    <div class="receta-card">
+      <h3>➕ Agregar producto nuevo</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <input id="npNombre" type="text" placeholder="Nombre del producto" style="flex:2;min-width:160px;padding:8px;border:1px solid var(--line);border-radius:6px;">
+        <input id="npPeso" type="number" placeholder="Peso (g)" style="width:100px;padding:8px;border:1px solid var(--line);border-radius:6px;">
+        <select id="npFamilia" style="padding:8px;border:1px solid var(--line);border-radius:6px;">
+          ${FAMILIAS_EDITABLES.map(fm=>`<option value="${fm.key}">${fm.label}</option>`).join('')}
+        </select>
+        <button onclick="onAgregarProducto()" style="background:var(--accent2);color:#fff;border:none;border-radius:6px;padding:8px 16px;font-weight:700;cursor:pointer;">Agregar</button>
+      </div>
+    </div>`;
+
+  let rows = filas.map(c=>{
+    const opts = FAMILIAS_EDITABLES.map(fm=>
+      `<option value="${fm.key}" ${c.familia===fm.key?'selected':''}>${fm.label}</option>`).join('');
+    const inactivo = c.activo===false;
+    const lote = lotesCompartidos[c.fila] || '';
+    return `<tr style="${inactivo?'opacity:.45;':''}">
+      <td>${cap(c.nombre)}${!c.base?' <span style="color:var(--accent2);font-size:11px;">(nuevo)</span>':''}</td>
+      <td><input type="number" value="${c.peso}" style="width:70px;padding:4px;border:1px solid var(--line);border-radius:4px;"
+            onchange="cambiarPeso(${c.fila}, this.value)"> g</td>
+      <td><select onchange="cambiarFamilia(${c.fila}, this.value)">${opts}</select></td>
+      <td><input type="number" min="0" value="${lote}" placeholder="—" title="Tamaño del molde compartido entre Chepito 1 y 2 (0 o vacío = no aplica)"
+            style="width:56px;padding:4px;border:1px solid var(--line);border-radius:4px;"
+            onchange="cambiarLote(${c.fila}, this.value)"></td>
+      <td>${inactivo
+        ? `<button onclick="restaurarProducto(${c.fila})" style="background:var(--accent2);color:#fff;border:none;border-radius:6px;padding:5px 10px;cursor:pointer;">Restaurar</button>`
+        : `<button onclick="quitarProducto(${c.fila})" style="background:var(--warn);color:#fff;border:none;border-radius:6px;padding:5px 10px;cursor:pointer;">Quitar</button>`}
+      </td>
+    </tr>`;
+  }).join('');
+
+  cont.innerHTML = formHtml + `
+    <table>
+      <thead><tr><th>Producto</th><th>Peso</th><th>Receta / Familia</th><th>Molde compartido</th><th></th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function onAgregarProducto(){
+  const nombre = document.getElementById('npNombre').value.trim();
+  const peso = document.getElementById('npPeso').value;
+  const familia = document.getElementById('npFamilia').value;
+  if(!nombre){ alert('Poné un nombre para el producto.'); return; }
+  agregarProductoNuevo(nombre, peso, familia, '');
+  document.getElementById('npNombre').value = '';
+  document.getElementById('npPeso').value = '';
+}
+
+/* ====================== RENDER: HISTORIAL ====================== */
+let historialAbierto = null; // fecha del respaldo que está expandido
+
+function toggleHistorial(fecha){
+  historialAbierto = (historialAbierto===fecha) ? null : fecha;
+  renderHistorial();
+}
+
+/* ---- Helpers que recalculan Consolidado/Receta a partir de un snapshot guardado (no del día activo) ---- */
+function totalProductoSnap(snap, fila){
+  const d1 = (snap.chepito1||{})[fila] || 0;
+  const d2 = (snap.chepito2||{})[fila] || 0;
+  return {c1:d1, c2:d2, total:d1+d2};
+}
+function productosFamiliaSnap(snap, fam){
+  return effectiveCatalog().filter(c=>c.familia===fam).map(c=>{
+    const t = totalProductoSnap(snap, c.fila);
+    return {nombre:c.nombre, codigo:c.codigo, peso:c.peso, cantidad:t.total, total:t.total*c.peso};
+  });
+}
+function sumFamiliaSnap(snap, fam){
+  const items = productosFamiliaSnap(snap, fam);
+  let totalUnid=0, totalPeso=0;
+  items.forEach(i=>{ totalUnid+=i.cantidad; totalPeso+=i.total; });
+  return {unidades: totalUnid, gramos: totalPeso, items};
+}
+
+// Tabla idéntica a la pestaña Consolidado, pero con los datos guardados del respaldo
+function tablaConsolidadoSnap(snap){
+  let rows = '', granTotal = 0, filas = 0;
+  effectiveCatalog().forEach(c=>{
+    const t = totalProductoSnap(snap, c.fila);
+    if(t.total<=0) return;
+    filas++; granTotal += t.total;
+    const cod1 = codigoDe(c.fila,'chepito1'), cod2 = codigoDe(c.fila,'chepito2');
+    const codTxt = (cod1===cod2) ? (cod1||'') : `<span title="Chepito 1">${cod1||'—'}</span> / <span title="Chepito 2">${cod2||'—'}</span>`;
+    rows += `<tr><td>${codTxt}</td><td>${cap(c.nombre)}</td>
+      <td class="num">${t.c1||''}</td><td class="num">${t.c2||''}</td>
+      <td class="num"><strong>${t.total||''}</strong></td></tr>`;
+  });
+  if(filas===0) return '<div class="empty" style="padding:30px;">Este respaldo no tiene productos.</div>';
+  return `<table>
+      <thead><tr><th>#</th><th>Producto</th><th>Chepito 1</th><th>Chepito 2</th><th>Total</th></tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr class="total"><td colspan="4">TOTAL UNIDADES</td><td class="num">${granTotal}</td></tr></tfoot>
+    </table>`;
+}
+
+// Receta completa idéntica a la pestaña Receta del día, pero con los datos guardados del respaldo
+function recetaCompletaSnap(snap){
+  let html = '';
+  const salada = sumFamiliaSnap(snap,'salada');
+  const D42 = salada.gramos;
+  const harinaS=D42*0.5796, sal=D42*0.0145, azucarS=harinaS*5/100, levaduraS=harinaS*2.5/100,
+        mejoranteS=D42*0.005822, margarinaS=D42*0.0522, quesoS=D42*0.02902, huevoS=D42*0.02902,
+        aguaS=D42*0.27245, propinatoS=harinaS*0.3/100;
+  const totalS=harinaS+sal+azucarS+levaduraS+mejoranteS+margarinaS+quesoS+huevoS+aguaS;
+  if(salada.unidades>0) html += recetaCard('Masa Salada', `${salada.unidades} unidades · ${(D42/1000).toFixed(1)} kg de masa total`,
+    tablaProduccion(salada.items), [['Harina',harinaS],['Sal',sal],['Azúcar',azucarS],['Levadura',levaduraS],
+    ['Mejorante',mejoranteS],['Margarina',margarinaS],['Queso',quesoS],['Huevo',huevoS],['Agua',aguaS],
+    ['Propinato',propinatoS],['TOTAL MASA',totalS]]);
+
+  const dulce = sumFamiliaSnap(snap,'dulce');
+  const D84 = dulce.gramos;
+  const harinaD=D84*0.565, azucarD=D84*0.1412, huevoD=D84*0.05649, margarinaD=D84*0.05082,
+        levaduraD=harinaD*2.7/100, mejoranteD=D84*0.005671, aguaD=D84*0.16947, vainillaD=D84*0.002855,
+        propinatoD=harinaD*0.3/100;
+  const totalD=harinaD+azucarD+huevoD+margarinaD+levaduraD+mejoranteD+aguaD+vainillaD;
+  if(dulce.unidades>0) html += recetaCard('Masa Dulce', `${dulce.unidades} unidades · ${(D84/1000).toFixed(1)} kg de masa total`,
+    tablaProduccion(dulce.items), [['Harina',harinaD],['Azúcar',azucarD],['Huevo',huevoD],['Margarina',margarinaD],
+    ['Levadura',levaduraD],['Mejorante',mejoranteD],['Agua',aguaD],['Vainilla',vainillaD],
+    ['Propinato',propinatoD],['TOTAL MASA',totalD]]);
+
+  const fr = sumFamiliaSnap(snap,'faja_ranchera');
+  const B149 = fr.unidades*150;
+  if(fr.unidades>0) html += recetaCard('Faja Ranchera', `${fr.unidades} unidades × 150g`,
+    tablaProduccion(fr.items), [['Harina harisol winter',B149*0.57],['Azúcar',B149*0.06],['Margarina',B149*0.06],
+    ['Aceite',B149*0.06],['Sal',B149*0.01],['Agua',B149*0.23],['Levadura salada',B149*0.01],['TOTAL MASA',B149]]);
+
+  const ac = sumFamiliaSnap(snap,'arrollado_canela_nuevo');
+  const B159 = ac.unidades*130;
+  if(ac.unidades>0) html += recetaCard('Arrollado Canela', `${ac.unidades} unidades × 130g`,
+    tablaProduccion(ac.items), [['Harina Harisol',B159*0.48],['Agua',B159*0.29],['Azúcar',B159*0.1],
+    ['Levadura',B159*0.02],['Margarina',B159*0.12],['TOTAL MASA',B159]]);
+
+  const baguetteItems = effectiveCatalog().filter(c=>c.familia==='baguette');
+  let bagRows='', bagTotal=0;
+  baguetteItems.forEach(c=>{
+    const t = totalProductoSnap(snap,c.fila).total;
+    if(t>0){ bagRows += `<tr><td>${cap(c.nombre)}</td><td class="num"><strong>${t} u</strong></td></tr>`; bagTotal+=t; }
+  });
+  if(bagRows) html += `<div class="receta-card no-imprimir"><h3>🥖 Baguette / Mañana-Tarde</h3>
+      <div class="meta">${bagTotal} unidades en total</div>
+      <table class="tabla-ing"><tbody>${bagRows}</tbody></table></div>`;
+
+  const otros = effectiveCatalog().filter(c=>!c.familia);
+  let otrosRows='', otrosTotal=0;
+  otros.forEach(c=>{
+    const t = totalProductoSnap(snap,c.fila).total;
+    if(t>0){ otrosRows += `<tr><td>${cap(c.nombre)}</td><td class="num"><strong>${t} u</strong></td></tr>`; otrosTotal+=t; }
+  });
+  if(otrosRows) html += `<div class="receta-card"><h3>📦 Otros / Empacados</h3>
+      <div class="meta">${otrosTotal} unidades en total</div>
+      <table class="tabla-ing"><tbody>${otrosRows}</tbody></table></div>`;
+
+  if(!html) html = '<div class="empty" style="padding:30px;">Este respaldo no tiene producción de masas.</div>';
+  return html;
+}
+
+// modo de vista elegido por día: 'consolidado' o 'receta'
+let historialModo = {};
+function elegirModoHistorial(fecha, modo){
+  historialModo[fecha] = modo;
+  renderHistorial();
+}
+
+function renderHistorial(){
+  const cont = document.getElementById('viewHistorial');
+  const fechas = Object.keys(historial).sort().reverse();
+  if(fechas.length===0){
+    cont.innerHTML = '<div class="empty" style="padding:30px;">Todavía no hay respaldos guardados. Se guardan automáticamente cuando Chepito 1 y Chepito 2 confirman el mismo día.</div>';
+    return;
+  }
+  let html = '<div class="receta-card"><h3>🗂️ Historial de producción confirmada</h3><div class="meta">Cada vez que ambas sucursales confirman, se guarda un respaldo de ese día. Si alguien cambia algo después, el respaldo se actualiza y —si ya se había impreso— se avisa que hay que reimprimir. Abrí un día y elegí si querés verlo/guardarlo como Consolidado o como Receta del día.</div></div>';
+
+  fechas.forEach(fecha=>{
+    const snap = historial[fecha];
+    const imp = impresos[fecha];
+    const yaImpreso = !!(imp && imp.impreso);
+    let total = 0;
+    Object.values(snap.chepito1||{}).forEach(v=>total+=(v||0));
+    Object.values(snap.chepito2||{}).forEach(v=>total+=(v||0));
+    const abierto = historialAbierto===fecha;
+    const modo = historialModo[fecha] || 'consolidado';
+
+    html += `<div class="grupo" style="margin-bottom:10px;">
+      <h2 style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;" onclick="toggleHistorial('${fecha}')">
+        <span>${formatFechaLarga(fecha)} — ${total} unidades</span>
+        <span style="font-size:12px;font-weight:normal;">
+          <span class="estado-sucursal ok" style="margin-right:6px;">✅ Respaldo ${snap.guardadoEn}</span>
+          <span class="estado-sucursal ${yaImpreso?'ok':'pendiente'}">${yaImpreso?`🖨️ Impreso ${imp.hora}`:'🖨️ Sin imprimir'}</span>
+          ${abierto?' ▲':' ▼'}
+        </span>
+      </h2>`;
+
+    if(abierto){
+      html += `<div style="padding:10px 14px;display:flex;gap:8px;">
+        <button onclick="elegirModoHistorial('${fecha}','consolidado')" style="border:1px solid var(--line);background:${modo==='consolidado'?'var(--accent)':'#fff'};color:${modo==='consolidado'?'#fff':'var(--ink)'};border-radius:20px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;">📦 Ver como Consolidado</button>
+        <button onclick="elegirModoHistorial('${fecha}','receta')" style="border:1px solid var(--line);background:${modo==='receta'?'var(--accent)':'#fff'};color:${modo==='receta'?'#fff':'var(--ink)'};border-radius:20px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;">🧾 Ver como Receta del día</button>
+      </div>
+      <div style="padding:0 14px 14px;">
+        ${modo==='consolidado' ? tablaConsolidadoSnap(snap) : recetaCompletaSnap(snap)}
+      </div>`;
+    }
+    html += `</div>`;
+  });
+
+  cont.innerHTML = html;
+}
+
+
+/* ====================== EXPORTAR TXT (código;cantidad) ====================== */
+// Replica la columna E del Excel original (=codigo&";"&cantidad),
+// pero sumando cantidades cuando el mismo código se repite y quitando espacios en blanco.
+// Determina si el día seleccionado es entre semana, sábado o domingo (para filtrar baguette)
+function tipoDeDia(fechaStr){
+  const dow = new Date(fechaStr+'T12:00:00').getDay(); // 0=domingo, 6=sábado
+  if(dow===6) return 'sabado';
+  if(dow===0) return 'domingo';
+  return 'semana';
+}
+
+function codigosSumados(sucursales){
+  const catalogo = effectiveCatalog();
+  const tipoDia = tipoDeDia(fechaActual);
+  const sumas = {}; // codigo limpio -> cantidad acumulada
+  catalogo.forEach(c=>{
+    // Filtrar baguette/manita/trillizos/etc. según el día: entre semana solo los sin sufijo,
+    // sábado solo los "... sabado", domingo solo los "... domingo".
+    if(c.familia==='baguette'){
+      const esSabado = / sabado$/.test(c.nombre);
+      const esDomingo = / domingo$/.test(c.nombre);
+      if(tipoDia==='semana' && (esSabado||esDomingo)) return;
+      if(tipoDia==='sabado' && !esSabado) return;
+      if(tipoDia==='domingo' && !esDomingo) return;
+    }
+    const codigo = codigoDe(c.fila, sucursales[0]).toString().trim().replace(/\s+/g,'');
+    if(!codigo) return; // sin código, no se exporta
+    let cant = 0;
+    sucursales.forEach(suc=>{
+      cant += getDatos(fechaActual, suc)[c.fila] || 0;
+    });
+    if(cant<=0) return; // solo lo que se produjo
+    sumas[codigo] = (sumas[codigo]||0) + cant;
+  });
+  return Object.keys(sumas).sort().map(cod=>({codigo:cod, cantidad:sumas[cod]}));
+}
+
+function generarLineasTXT(sucursales){
+  return codigosSumados(sucursales).map(r=>`${r.codigo};${r.cantidad}`).join('\r\n');
+}
+
+function descargarTXT(nombreArchivo, contenido){
+  const blob = new Blob([contenido], {type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = nombreArchivo;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function descargarArchivo(nombreArchivo, contenido, mime){
+  const blob = new Blob([contenido], {type:mime+';charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = nombreArchivo;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// Respaldo completo: guarda TODO lo que tiene la app en este momento (producción de todos
+// los días, catálogo/overrides, códigos por sucursal, confirmaciones, historial e impresos)
+// en un solo archivo JSON descargable.
+function descargarRespaldoCompleto(){
+  const respaldo = {
+    generado: new Date().toLocaleString('es-CR',{dateStyle:'short',timeStyle:'short'}),
+    datos, overrides, codigosSucursal, confirmaciones, historial, impresos
+  };
+  const contenido = JSON.stringify(respaldo, null, 2);
+  descargarArchivo(`respaldo_chepito_${hoyISO()}.json`, contenido, 'application/json');
+}
+
+// Busca productos con cantidad>0 pero sin código (no se pueden exportar al TXT de QuPOS)
+function productosSinCodigo(sucursales){
+  const catalogo = effectiveCatalog();
+  const tipoDia = tipoDeDia(fechaActual);
+  const faltantes = [];
+  catalogo.forEach(c=>{
+    if(codigoDe(c.fila, sucursales[0])) return; // ya tiene código en esta sucursal
+    if(c.familia==='baguette'){
+      const esSabado = / sabado$/.test(c.nombre);
+      const esDomingo = / domingo$/.test(c.nombre);
+      if(tipoDia==='semana' && (esSabado||esDomingo)) return;
+      if(tipoDia==='sabado' && !esSabado) return;
+      if(tipoDia==='domingo' && !esDomingo) return;
+    }
+    let cant = 0;
+    sucursales.forEach(suc=>{ cant += getDatos(fechaActual, suc)[c.fila] || 0; });
+    if(cant>0) faltantes.push(`${cap(c.nombre)} (${cant} u)`);
+  });
+  return faltantes;
+}
+
+function onExportarTXT(){
+  let sucursales, etiqueta;
+  if(tabActiva==='chepito1'){ sucursales=['chepito1']; etiqueta='chepito1'; }
+  else if(tabActiva==='chepito2'){ sucursales=['chepito2']; etiqueta='chepito2'; }
+  else { alert('Andá a Chepito 1 o Chepito 2 para exportar el TXT de ese ingreso.'); return; }
+
+  const faltantes = productosSinCodigo(sucursales);
+  if(faltantes.length){
+    alert('⚠️ Estos productos tienen cantidad pero NO tienen código todavía, así que no van a salir en el TXT y no se van a poder ingresar a producción hasta que les pongas el código (en el campo "cód." al lado del producto):\n\n' + faltantes.join('\n'));
+  }
+
+  const lineas = generarLineasTXT(sucursales);
+  if(!lineas){ alert('No hay cantidades ingresadas todavía para ese día.'); return; }
+  descargarTXT(`produccion_${etiqueta}_${fechaActual}.txt`, lineas);
+}
+
+
+function renderAll(){
+  if(tabActiva==='chepito1') renderEntrada('chepito1','viewChepito1');
+  if(tabActiva==='chepito2') renderEntrada('chepito2','viewChepito2');
+  if(tabActiva==='consolidado') renderConsolidado();
+  if(tabActiva==='receta') renderReceta();
+  if(tabActiva==='productos') renderProductos();
+  if(tabActiva==='historial') renderHistorial();
+  document.getElementById('btnExportar').style.display =
+    ['chepito1','chepito2'].includes(tabActiva) ? 'inline-block' : 'none';
+  document.getElementById('btnImprimir').style.display =
+    ['consolidado','receta','historial'].includes(tabActiva) ? 'inline-block' : 'none';
+  const etiquetaDia = fechaActual===hoyISO() ? ' (HOY)' : (fechaActual===mananaISO() ? ' (MAÑANA — se ingresa de noche)' : '');
+  document.getElementById('headerSub').textContent =
+    new Date(fechaActual+'T12:00:00').toLocaleDateString('es-CR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) + etiquetaDia;
+}
+
+document.getElementById('navTabs').addEventListener('click', e=>{
+  const btn = e.target.closest('button[data-tab]');
+  if(!btn) return;
+  tabActiva = btn.dataset.tab;
+  document.querySelectorAll('#navTabs button').forEach(b=>b.classList.toggle('active', b===btn));
+  ['chepito1','chepito2','consolidado','receta','productos','historial'].forEach(t=>{
+    document.getElementById('view'+t.charAt(0).toUpperCase()+t.slice(1)).style.display = (t===tabActiva)?'block':'none';
+  });
+  renderAll();
+});
+
+document.getElementById('buscador').addEventListener('input', e=>{
+  filtro = e.target.value;
+  renderAll();
+});
+
+document.getElementById('fechaSel').addEventListener('change', async e=>{
+  fechaActual = e.target.value;
+  loadLocal(fechaActual);
+  if(useSupabase){
+    await loadFromSupabase(fechaActual);
+    await loadConfirmacionesSupabase(fechaActual);
+    await loadImpresosSupabase(fechaActual);
+  }
+  renderAll();
+});
+
+/* ====================== INIT ====================== */
+async function init(){
+  document.getElementById('fechaSel').value = fechaActual;
+  const rolGuardado = localStorage.getItem('chepito_rol');
+  if(rolGuardado && CLAVES_ROL[rolGuardado]){
+    rolActual = rolGuardado;
+    document.getElementById('loginOverlay').style.display = 'none';
+  }
+  if(!useSupabase){
+    document.getElementById('configWarning').style.display = 'block';
+    document.getElementById('connStatus').textContent = 'modo local (sin compartir)';
+  } else {
+    document.getElementById('connStatus').textContent = 'conectado a Supabase';
+  }
+  loadOverridesLocal();
+  if(useSupabase) await loadOverridesSupabase();
+  loadCodigosLocal();
+  if(useSupabase) await loadCodigosSupabase();
+  loadConfirmacionesLocal();
+  if(useSupabase) await loadConfirmacionesSupabase(fechaActual);
+  loadImpresosLocal();
+  if(useSupabase) await loadImpresosSupabase(fechaActual);
+  loadHistorialLocal();
+  if(useSupabase) await loadHistorialSupabase();
+  loadLotesLocal();
+  if(useSupabase) await loadLotesSupabase();
+  loadLocal(fechaActual);
+  if(useSupabase) await loadFromSupabase(fechaActual);
+  await aplicarPlantillaBaguetteSiVacio();
+  if(rolActual){ aplicarPermisosRol(); } else { renderAll(); }
+}
+init();
+</script>
+</body>
+</html>
